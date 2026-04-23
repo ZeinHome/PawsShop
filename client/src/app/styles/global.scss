@@ -1,0 +1,32 @@
+@import "../../shared/styles/variables.scss";
+@import "../../shared/styles/reset.scss";
+@import "../../shared/styles/utilities.scss";
+
+// widgets
+@import "../../widgets/Header/ui/header.scss";
+@import "../../widgets/CategoryMenu/ui/categoryMenu.scss";
+@import "../../widgets/Hero/ui/hero.scss";
+@import "../../widgets/CatalogSwiper/ui/catalogSwiper.scss";
+@import "../../widgets/About/ui/about.scss";
+@import "../../widgets/Contacts/ui/contacts.scss";
+@import "../../widgets/Footer/ui/footer.scss";
+@import "../../widgets/ProductGrid/ui/productGrid.scss";
+
+// entities
+@import "../../entities/ProductItem/ui/productItem.scss";
+
+@import "../../features/addToCartButton/ui/addToCartButton.scss";
+
+@import "../../features/compare/ui/compare.scss";
+
+// shared
+@import "../../shared/ui/SocialList.scss";
+@import "../../shared/ui/swiper/swiperControls.scss";
+@import "../../shared/ui/section-title/sectionTitle.scss";
+@import "../../shared/ui/breadcrumbs/ui/breadcrumbs.scss";
+
+// features
+@import "../../features/filters/ui/Filters.scss";
+@import "../../features/priceRange/ui/PriceRange.scss";
+@import "../../features/authentication/ui/authModal.scss";
+@import "../../features/search/ui/searchModal.scss";

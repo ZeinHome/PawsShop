@@ -1,0 +1,34 @@
+.breadcrumbs {
+  display: flex;
+  margin: 24px 0;
+
+  &__item {
+    display: flex;
+    align-items: center;
+  }
+
+  &__link {
+    cursor: pointer;
+    font-size: 18px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+
+    transition: color 0.2s;
+
+    &:hover {
+      color: var(--color-primary);
+    }
+
+    &.active {
+      color: var(--color-primary);
+      pointer-events: none;
+      cursor: default;
+    }
+  }
+
+  &__split {
+    color: var(--color-text-secondary);
+    margin: 0 8px;
+  }
+}

@@ -1,0 +1,123 @@
+"use client";
+
+import { useState, useEffect, useMemo } from "react";
+import Fuse from "fuse.js";
+import {
+  useModals,
+  getLocalizedProducts,
+} from "@shared";
+import { mockProducts } from "@shared";
+import { useTranslations } from "@shared";
+import ProductItem from "@entities/ProductItem";
+
+const SearchModal = () => {
+  const {
+    isModalOpen,
+    setIsModalOpen,
+    registerModalRef,
+  } = useModals();
+  const { locale } = useTranslations();
+  const [searchQuery, setSearchQuery] =
+    useState("");
+  const [searchResults, setSearchResults] =
+    useState([]);
+
+  const localizedProducts = useMemo(
+    () => getLocalizedProducts(mockProducts, locale),
+    [locale]
+  );
+
+  const fuse = useMemo(
+    () =>
+      new Fuse(localizedProducts, {
+        keys: ["title", "description", "code"],
+        threshold: 0.3,
+        ignoreLocation: true,
+        minMatchCharLength: 2,
+      }),
+    [localizedProducts]
+  );
+
+  useEffect(() => {
+    if (isModalOpen === "search") {
+      setSearchQuery("");
+      setSearchResults([]);
+    }
+  }, [isModalOpen]);
+
+  useEffect(() => {
+    if (searchQuery.trim().length < 2) {
+      setSearchResults([]);
+      return;
+    }
+
+    const results = fuse.search(searchQuery);
+    setSearchResults(results.map((result) => result.item));
+  }, [searchQuery, fuse]);
+
+  if (isModalOpen !== "search") return null;
+
+  const handleClose = () => {
+    setIsModalOpen(null);
+    setSearchQuery("");
+    setSearchResults([]);
+  };
+
+  return (
+    <div className="search-modal">
+      <div className="search-modal__header">
+        <div className="container">
+          <div className="search-modal__header-content">
+            <input
+              type="text"
+              className="search-modal__input"
+              placeholder="Пошук товарів..."
+              value={searchQuery}
+              onChange={(e) =>
+                setSearchQuery(e.target.value)
+              }
+              autoFocus
+            />
+            <button
+              className="search-modal__close"
+              onClick={handleClose}
+              aria-label="Закрити"
+            >
+              ×
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="search-modal__content">
+        <div className="container">
+          {searchQuery.trim().length < 2 ? (
+            <p className="search-modal__hint">
+              Введіть мінімум 2 символи для пошуку
+            </p>
+          ) : searchResults.length > 0 ? (
+            <div className="search-modal__results">
+              <p className="search-modal__count">
+                Знайдено: {searchResults.length}
+              </p>
+              <div className="search-modal__grid">
+                {searchResults.map((product) => (
+                  <ProductItem
+                    key={product.id}
+                    product={product}
+                  />
+                ))}
+              </div>
+            </div>
+          ) : (
+            <p className="search-modal__empty">
+              Нічого не знайдено
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default SearchModal;

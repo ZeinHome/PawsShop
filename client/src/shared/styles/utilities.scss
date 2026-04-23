@@ -1,0 +1,99 @@
+body {
+  min-height: 100vh;
+  background-image: url("/img/bg-light-site.webp");
+  background-repeat: no-repeat;
+  background-position: center top;
+  background-size: 100% 100%;
+  background-attachment: fixed;
+
+  color: var(--color-text-primary);
+  font-family: var(--font-primary);
+  transition:
+    background 0.3s ease,
+    color 0.3s ease;
+  margin: 0;
+  padding: 0;
+}
+
+[data-theme="dark"] body {
+  background-image: url("/img/bg-dark-site.webp");
+}
+
+html.u-smooth-scroll,
+body.u-smooth-scroll {
+  scroll-behavior: smooth;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+.layout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+}
+
+.container {
+  width: 100%;
+  max-width: $container;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 0 $container-padding;
+
+  @include down($bp-tablet) {
+    padding: 0 $container-padding-mobile;
+  }
+}
+
+.section-margin {
+  margin-bottom: 60px;
+  margin-right: auto;
+  margin-left: auto;
+
+  @include down($bp-desktop) {
+    margin-bottom: 40px;
+  }
+
+  @include down($bp-tablet) {
+    margin-bottom: 20px;
+  }
+}
+
+.catalog-page {
+  &__layout {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 32px;
+
+    margin-top: 24px;
+
+    @include down($bp-desktop) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+
+    @include down($bp-desktop) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @include down($bp-tablet) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__empty {
+    font-size: 16px;
+    color: var(--color-text-secondary);
+  }
+}

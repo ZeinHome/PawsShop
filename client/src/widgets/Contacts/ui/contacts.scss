@@ -1,0 +1,67 @@
+.contacts {
+  &__title {
+    font-size: 48px;
+    font-weight: 700;
+    margin-bottom: 24px;
+    color: var(--color-text-secondary);
+    text-align: center;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+
+    @include down($bp-tablet) {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  &__card {
+    background: var(--color-bg-light);
+    border-radius: 16px;
+    padding: 20px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    transition: all 0.3s ease;
+
+    &:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    a {
+      color: var(--color-text-primary);
+      transition: 0.2s;
+
+      &:hover {
+        color: var(--color-primary);
+      }
+    }
+  }
+
+  &__card--accent {
+    background: var(--color-primary);
+    color: #fff;
+    font-weight: 600;
+    justify-content: center;
+    text-align: center;
+  }
+
+  &__card--social {
+    align-items: flex-start;
+  }
+
+  &__subtitle {
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  &__text {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+}

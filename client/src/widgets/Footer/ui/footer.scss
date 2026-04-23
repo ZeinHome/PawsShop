@@ -1,0 +1,116 @@
+.footer {
+  padding: 50px 0;
+  background: var(--color-bg);
+
+  &__inner {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+
+    grid-template-areas:
+      "info email work social"
+      "account support phone .";
+
+    gap: 40px;
+  }
+
+  &__group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  &__group--info {
+    grid-area: info;
+  }
+
+  &__group--email {
+    grid-area: email;
+  }
+
+  &__group--work {
+    grid-area: work;
+  }
+
+  &__group--account {
+    grid-area: account;
+  }
+
+  &__group--support {
+    grid-area: support;
+  }
+
+  &__group--phone {
+    grid-area: phone;
+  }
+
+  &__social {
+    grid-area: social;
+
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  &__title {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--color-text-primary);
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    li {
+      font-size: 14px;
+      color: var(--color-text-primary);
+      cursor: pointer;
+      transition: color 0.2s ease;
+
+      &:hover {
+        color: var(--color-primary);
+      }
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+  }
+
+  &__text {
+    font-size: 14px;
+    color: var(--color-text-primary);
+    line-height: 1.5;
+    white-space: pre-line;
+  }
+}
+//   @include down($bp-tablet) {
+//     &__inner {
+//       grid-template-columns: 1fr 1fr;
+
+//       grid-template-areas:
+//         "info email"
+//         "work social"
+//         "account support"
+//         "phone phone";
+//     }
+//   }
+
+//   @include down($bp-mobile) {
+//     &__inner {
+//       grid-template-columns: 1fr;
+
+//       grid-template-areas:
+//         "info"
+//         "email"
+//         "work"
+//         "account"
+//         "support"
+//         "phone"
+//         "social";
+//     }
+//   }
+// }
