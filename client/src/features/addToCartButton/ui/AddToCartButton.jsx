@@ -3,16 +3,19 @@
 import { useTranslations } from "@shared";
 import { useAddToCart } from "../model/useAddToCart";
 
-const AddToCartButton = ({ product }) => {
+const AddToCartButton = ({ product, variant = null, quantity = 1 }) => {
   const { t } = useTranslations();
 
-  const { isAdded, isAvailable, handleAdd } =
-    useAddToCart(product);
+  const { isAdded, isAvailable, isLoading, handleAdd } =
+    useAddToCart(product, variant, quantity);
 
   let text = t("cart.add");
   let stateClass = "";
 
-  if (!isAvailable) {
+  if (isLoading) {
+    text = "Додавання...";
+    stateClass = "loading";
+  } else if (!isAvailable) {
     text = t("cart.out");
     stateClass = "disabled";
   } else if (isAdded) {
@@ -24,7 +27,7 @@ const AddToCartButton = ({ product }) => {
     <button
       className={`product-item__button ${stateClass}`}
       onClick={handleAdd}
-      disabled={!isAvailable}
+      disabled={!isAvailable || isLoading}
     >
       <span>{text}</span>
     </button>

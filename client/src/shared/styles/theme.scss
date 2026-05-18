@@ -1,0 +1,115 @@
+/* -----------------------------
+   CSS-переменные для темы (глобальные)
+-------------------------------*/
+:root {
+  --white: #fff;
+  --black: #000;
+  /* Фон */
+
+  --color-bg: #1f2a44;
+  --color-bg-light: #314473;
+  --color-bg-primary: #f5f1e8;
+  --color-bg-secondary: #f0eadf;
+
+  /* Карточки */
+  --color-card-1: #ede7da;
+  --color-card-2: #fff;
+
+  /* Текст */
+  --color-text-primary: #f5f1e8;
+  --color-text-secondary: #2b2b2b;
+
+  /* Акценты */
+  --color-primary: #4f8cff;
+  --color-accent-orange: #ff9900;
+
+  /* Границы */
+  --color-border: #e0d8c8;
+
+  /* Hover */
+  --color-hover: #ff9900;
+
+  --color-primary-hover: #1d6fe0;
+  --color-success: #38d9a9;
+  --color-warning: #f5a623;
+  --color-error: #ff6b6b;
+}
+
+[data-theme="dark"] {
+  --white: #000;
+  --black: #fff;
+  /* Фон */
+  --color-bg: #0d1424;
+  --color-bg-primary: #0a0e17;
+  --color-bg-secondary: #1a2236;
+
+  /* Карточки */
+  --color-card-1: #1f2a44;
+  --color-card-2: #2a3552;
+
+  /* Текст */
+  --color-text-primary: #f5f1e8;
+  --color-text-secondary: #e5e6eb;
+
+  /* Акценты */
+  --color-primary: #e07a2f;
+  --color-accent-orange: #f08a3c;
+
+  /* Границы */
+  --color-border: #e07a2f;
+
+  /* Hover */
+  --color-hover: #2a3552;
+  --color-primary-hover: #4f8cff;
+}
+
+body {
+  min-height: 100vh;
+  background-image: url("/img/bg-light-site.webp");
+  background-repeat: no-repeat;
+  background-position: center top;
+  background-size: 100% 100%;
+  background-attachment: fixed;
+
+  color: var(--color-text-primary);
+  font-family: var(--font-primary);
+  transition:
+    background 0.3s ease,
+    color 0.3s ease;
+  margin: 0;
+  padding: 0;
+}
+
+[data-theme="dark"] body {
+  background-image: url("/img/bg-dark-site.webp");
+}
+
+html.u-smooth-scroll,
+body.u-smooth-scroll {
+  scroll-behavior: smooth;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+.layout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+}
+
+[data-theme="light"] .theme-toggle svg:first-child {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+[data-theme="dark"] .theme-toggle svg:last-child {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}

@@ -24,10 +24,13 @@ const nextConfig = {
       path.join(process.cwd(), "src"),
     ],
     additionalData: `
-      @import "shared/styles/variables.scss";
+      @use "shared/styles/variables.scss" as *;
     `,
     quietDeps: true,
+    silenceDeprecations: ['legacy-js-api', 'import'],
   },
+  // Пустой turbopack config для совместимости с Next.js 16
+  turbopack: {},
 };
 
 export default nextConfig;

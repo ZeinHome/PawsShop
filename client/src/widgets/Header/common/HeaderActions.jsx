@@ -1,86 +1,37 @@
 "use client";
 
-import { useState, useEffect } from "react";
-
-import {
-  SunIcon,
-  MoonIcon,
-  SearchIcon,
-  FavoriteIcon,
-  UserIcon,
-  UkFlagIcon,
-  applyTheme,
-  saveTheme,
-  getSavedTheme,
-  toggleThemeValue,
-  useLocaleSwitcher,
-  useTranslations,
-  useModals,
-} from "@shared";
+import { useRouter } from "next/navigation";
+import { useLocaleSwitcher, useTranslations, useModals, useAuth } from "@shared";
+import { useTheme } from "../hooks/useTheme";
+import { getHeaderActions } from "../config/actions";
 
 export const HeaderActions = () => {
-  const [theme, setTheme] = useState("system");
+  const router = useRouter();
   const { switchLocale } = useLocaleSwitcher();
   const { locale } = useTranslations();
   const { setIsModalOpen } = useModals();
+  const { toggleTheme } = useTheme();
+  const { user } = useAuth();
 
-  const CurrentLocaleIcon =
-    locale === "uk" ? UkFlagIcon : null;
-
-  useEffect(() => {
-    const savedTheme = getSavedTheme();
-    setTheme(savedTheme);
-    applyTheme(savedTheme);
-  }, []);
-
-  const handleToggleTheme = () => {
-    const newTheme = toggleThemeValue(theme);
-
-    setTheme(newTheme);
-    applyTheme(newTheme);
-    saveTheme(newTheme);
+  const handleAuthClick = () => {
+    if (user) {
+      // Если авторизован - переход в профиль
+      router.push(`/${locale}/profile`);
+    } else {
+      // Если не авторизован - открыть модалку
+      setIsModalOpen("auth");
+    }
   };
 
-  const actions = [
-    {
-      type: "search",
-      label: <SearchIcon className="icon" />,
-      onClick: () => setIsModalOpen("search"),
-    },
-    {
-      type: "wishlist",
-      label: <FavoriteIcon className="icon" />,
-    },
-    {
-      type: "profile",
-      label: <UserIcon className="icon" />,
-      onClick: () => setIsModalOpen("auth"),
-    },
-    {
-      type: "theme",
-      label: (
-        <div className="theme-toggle">
-          <SunIcon className="icon" />
-          <MoonIcon className="icon" />
-        </div>
-      ),
-      onClick: handleToggleTheme,
-    },
-    {
-      type: "locale",
-      label: (
-        <div className="header__locale">
-          {CurrentLocaleIcon && (
-            <CurrentLocaleIcon className="icon" />
-          )}
-          <span className="header__locale-label">
-            {locale.toUpperCase()}
-          </span>
-        </div>
-      ),
-      onClick: switchLocale,
-    },
-  ];
+  const actions = getHeaderActions({
+    locale,
+    onSearch: () => setIsModalOpen("search"),
+    onCart: () => setIsModalOpen("cart"),
+    onWishlist: () => router.push(`/${locale}/wishlist`),
+    onAuth: handleAuthClick,
+    onTheme: toggleTheme,
+    onLocale: switchLocale,
+  });
 
   return (
     <ul className="header__actions">

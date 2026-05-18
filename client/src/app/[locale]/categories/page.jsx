@@ -1,52 +1,63 @@
-"use client";
-
-import { useSearchParams } from "next/navigation";
-
 import {
   Breadcrumbs,
   getCatalogBreadcrumbs,
-  filterProducts,
   getLocalizedProducts,
+  getTranslations,
 } from "@shared";
-
-import { mockProducts } from "@shared/api/mockProducts";
-import { useTranslations } from "@shared";
 
 import Filters from "@features/filters";
 import ProductGrid from "@widgets/ProductGrid";
-import { getSaleProducts } from "@shared/lib/utils/getSaleProducts";
 import CatalogSwiper from "@widgets/CatalogSwiper";
 
-const CategoriesPage = () => {
-  const searchParams = useSearchParams();
-  const { t, locale } = useTranslations();
+const CategoriesPage = async ({
+  searchParams,
+  params,
+}) => {
+  const { locale } = await params;
+  const t = getTranslations(locale);
 
-  const items = getCatalogBreadcrumbs(t, locale);
-
-  const localizedProducts = getLocalizedProducts(mockProducts, locale);
-
-  const products = filterProducts(
-    localizedProducts,
-    searchParams,
+  const resolvedParams = await searchParams;
+  const query = new URLSearchParams(
+    resolvedParams,
   );
 
-  const saleProducts =
-    getSaleProducts(localizedProducts);
+  const res = await fetch(
+    `http://localhost:5000/api/products?${query.toString()}`,
+    {
+      cache: "no-store",
+      headers: {
+        'Cache-Control': 'no-cache',
+      }
+    },
+  );
+
+  const products = await res.json();
+  const localizedProducts = getLocalizedProducts(
+    products,
+    locale,
+  );
 
   return (
     <div className="catalog-page section-margin">
       <div className="container">
-        <Breadcrumbs items={items} />
+        <Breadcrumbs items={getCatalogBreadcrumbs(t, locale)} />
+        
 
         <div className="catalog-page__layout section-margin">
           <Filters />
-
-          <ProductGrid products={products} />
+          <ProductGrid
+            products={localizedProducts}
+          />
         </div>
 
         <CatalogSwiper
-          title={t("catalog.sale")}
-          products={saleProducts}
+          title={t("filters.sale")}
+          products={localizedProducts.filter(
+            (p) =>
+              p.variants?.some(
+                (v) => v.price?.discount,
+              ),
+          )}
           showLink={false}
         />
       </div>

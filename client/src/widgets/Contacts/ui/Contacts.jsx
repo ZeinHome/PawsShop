@@ -14,10 +14,7 @@ const Contacts = () => {
       id="contacts"
       className="contacts section-margin"
     >
-      <h2 className="contacts__title">
-        {data.workingHours.title}
-      </h2>
-
+    
       <div className="contacts__grid">
         {/* ВРЕМЯ */}
         <div className="contacts__card">

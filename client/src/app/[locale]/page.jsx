@@ -4,13 +4,26 @@ import CatalogSwiper from "@widgets/CatalogSwiper";
 import About from "@widgets/About";
 import Contacts from "@widgets/Contacts";
 
-import { mockProducts } from "@shared/api/mockProducts";
-import { getCatalogConfig, getLocalizedProducts } from "@shared";
+import {
+  getCatalogConfig,
+  getLocalizedProducts,
+} from "@shared";
 
 export default async function Home({ params }) {
   const { locale = "uk" } = await params;
   const catalog = getCatalogConfig(locale);
-  const localizedProducts = getLocalizedProducts(mockProducts, locale);
+
+  const res = await fetch(
+    "http://localhost:5000/api/products",
+    {
+      cache: "no-store",
+    },
+  );
+  const products = await res.json();
+  const localizedProducts = getLocalizedProducts(
+    products,
+    locale,
+  );
 
   return (
     <main>

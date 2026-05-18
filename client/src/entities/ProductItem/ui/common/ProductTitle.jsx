@@ -1,7 +1,7 @@
 const ProductTitle = ({ title }) => {
   return (
     <h3 className="product-item__title">
-      {title}
+      {title || "Без назви"}
     </h3>
   );
 };

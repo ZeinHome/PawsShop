@@ -1,0 +1,23 @@
+.wishlist-page {
+  padding: 2rem 0;
+  min-height: 60vh;
+
+  &__title {
+    font-size: 2rem;
+    font-weight: 600;
+    margin-bottom: 2rem;
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  &__empty {
+    text-align: center;
+    color: var(--text-secondary);
+    padding: 3rem 0;
+    font-size: 1.1rem;
+  }
+}

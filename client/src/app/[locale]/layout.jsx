@@ -3,7 +3,8 @@ import { sofia, poppins } from "../fonts";
 
 import Header from "@widgets/Header";
 import Footer from "@widgets/Footer";
-import { ModalsProvider } from "@shared";
+import { Cart } from "@widgets/Cart";
+import { ModalsProvider, CartProvider, ToastProvider, AuthProvider, PageLoader } from "@shared";
 import { AuthModal } from "@features/authentication";
 import { SearchModal } from "@features/search";
 
@@ -19,16 +20,24 @@ export default async function Layout({
       className={`${sofia.variable} ${poppins.variable} u-smooth-scroll`}
     >
       <body className="u-smooth-scroll layout">
-        <ModalsProvider>
-          <Header />
+        <AuthProvider>
+          <ToastProvider>
+            <CartProvider>
+              <ModalsProvider>
+                <PageLoader />
+                <Header />
 
-          <main>{children}</main>
+                <main>{children}</main>
 
-          <Footer />
+                <Footer />
 
-          <AuthModal />
-          <SearchModal />
-        </ModalsProvider>
+                <AuthModal />
+                <SearchModal />
+                <Cart />
+              </ModalsProvider>
+            </CartProvider>
+          </ToastProvider>
+        </AuthProvider>
       </body>
     </html>
   );

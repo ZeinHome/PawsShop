@@ -10,4 +10,13 @@
   @include down($bp-tablet) {
     grid-template-columns: 1fr;
   }
+
+  .product-item {
+    max-width: 336px;
+
+    &__image {
+      width: 300px;
+      height: 300px;
+    }
+  }
 }

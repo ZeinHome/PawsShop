@@ -95,7 +95,7 @@ const CatalogSwiper = ({
             slidesPerView: 2.6,
           },
           [BREAKPOINTS.desktop]: {
-            slidesPerView: 3.6,
+            slidesPerView: 4,
           },
         }}
         renderItem={renderProduct}

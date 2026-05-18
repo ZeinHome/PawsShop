@@ -1,17 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import { useModals } from "@shared";
+import { useRouter } from "next/navigation";
+import { useModals, useAuth } from "@shared";
 import LoginForm from "./LoginForm";
 import RegisterForm from "./RegisterForm";
 import RestorePasswordForm from "./RestorePasswordForm";
 
 const AuthModal = () => {
+  const router = useRouter();
   const {
     isModalOpen,
     setIsModalOpen,
     registerModalRef,
   } = useModals();
+  const { checkAuth } = useAuth();
   const [activeForm, setActiveForm] =
     useState("login");
 
@@ -20,6 +23,18 @@ const AuthModal = () => {
   const handleClose = () => {
     setIsModalOpen(null);
     setActiveForm("login");
+  };
+
+  const handleAuthSuccess = async (user) => {
+    console.log("Auth success, user:", user);
+    // Обновляем состояние авторизации
+    await checkAuth();
+    handleClose();
+    // Перенаправляем на страницу профиля
+    if (typeof window !== "undefined") {
+      const locale = window.location.pathname.split('/')[1] || 'uk';
+      router.push(`/${locale}/profile`);
+    }
   };
 
   return (
@@ -48,6 +63,7 @@ const AuthModal = () => {
             onSwitchToRestore={() =>
               setActiveForm("restore")
             }
+            onSuccess={handleAuthSuccess}
           />
         )}
 
@@ -56,6 +72,7 @@ const AuthModal = () => {
             onSwitchToLogin={() =>
               setActiveForm("login")
             }
+            onSuccess={handleAuthSuccess}
           />
         )}
 

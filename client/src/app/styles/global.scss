@@ -1,3 +1,4 @@
+@import "../../shared/styles/theme.scss";
 @import "../../shared/styles/variables.scss";
 @import "../../shared/styles/reset.scss";
 @import "../../shared/styles/utilities.scss";
@@ -11,6 +12,8 @@
 @import "../../widgets/Contacts/ui/contacts.scss";
 @import "../../widgets/Footer/ui/footer.scss";
 @import "../../widgets/ProductGrid/ui/productGrid.scss";
+@import "../../widgets/Cart/ui/cart.scss";
+@import "../../widgets/ProfileLayout/ui/ProfileLayout.scss";
 
 // entities
 @import "../../entities/ProductItem/ui/productItem.scss";

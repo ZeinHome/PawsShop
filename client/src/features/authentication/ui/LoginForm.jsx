@@ -2,6 +2,9 @@
 
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
+import { authApi } from "@shared/api/authApi";
+import { useCart } from "@shared";
+import { useState } from "react";
 
 const LoginSchema = Yup.object().shape({
   email: Yup.string()
@@ -12,16 +15,43 @@ const LoginSchema = Yup.object().shape({
     .required("Пароль обязателен"),
 });
 
-const LoginForm = ({ onSwitchToRegister, onSwitchToRestore }) => {
-  const handleSubmit = (values, { setSubmitting }) => {
-    console.log("Login:", values);
-    // TODO: API call
-    setSubmitting(false);
+const LoginForm = ({ onSwitchToRegister, onSwitchToRestore, onSuccess }) => {
+  const [error, setError] = useState("");
+  const { mergeGuestCart } = useCart();
+
+  const handleSubmit = async (values, { setSubmitting }) => {
+    try {
+      setError("");
+      const response = await authApi.login(values);
+      console.log("Login success:", response);
+
+      // Merge guest cart with user cart
+      // Если у пользователя есть корзина на сервере, передаем её
+      // Пока используем пустой массив (TODO: загрузить с сервера)
+      const userCartItems = response.cart || [];
+      mergeGuestCart(userCartItems);
+
+      // Закрываем модальное окно или обновляем состояние
+      if (onSuccess) {
+        onSuccess(response.user);
+      }
+    } catch (err) {
+      setError(err.response?.data?.message || "Ошибка входа");
+      console.error("Login error:", err);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
     <div className="auth-form">
       <h2 className="auth-form__title">Вход</h2>
+
+      {error && (
+        <div className="auth-form__error-message">
+          {error}
+        </div>
+      )}
 
       <Formik
         initialValues={{ email: "", password: "" }}
@@ -65,7 +95,7 @@ const LoginForm = ({ onSwitchToRegister, onSwitchToRestore }) => {
               disabled={isSubmitting}
               className="auth-form__submit"
             >
-              Войти
+              {isSubmitting ? "Вход..." : "Войти"}
             </button>
 
             <div className="auth-form__links">

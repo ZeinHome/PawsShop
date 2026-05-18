@@ -6,7 +6,6 @@ import {
   useModals,
   getLocalizedProducts,
 } from "@shared";
-import { mockProducts } from "@shared";
 import { useTranslations } from "@shared";
 import ProductItem from "@entities/ProductItem";
 
@@ -21,10 +20,24 @@ const SearchModal = () => {
     useState("");
   const [searchResults, setSearchResults] =
     useState([]);
+  const [products, setProducts] = useState([]);
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const res = await fetch("http://localhost:5000/api/products");
+        const data = await res.json();
+        setProducts(data);
+      } catch (error) {
+        console.error("Failed to fetch products:", error);
+      }
+    };
+    fetchProducts();
+  }, []);
 
   const localizedProducts = useMemo(
-    () => getLocalizedProducts(mockProducts, locale),
-    [locale]
+    () => getLocalizedProducts(products, locale),
+    [products, locale]
   );
 
   const fuse = useMemo(
@@ -103,8 +116,9 @@ const SearchModal = () => {
               <div className="search-modal__grid">
                 {searchResults.map((product) => (
                   <ProductItem
-                    key={product.id}
+                    key={product._id || product.id}
                     product={product}
+                    onProductClick={handleClose}
                   />
                 ))}
               </div>

@@ -2,9 +2,11 @@
 
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
+import { authApi } from "@shared/api/authApi";
+import { useState } from "react";
 
 const RegisterSchema = Yup.object().shape({
-  name: Yup.string()
+  firstName: Yup.string()
     .min(2, "Минимум 2 символа")
     .required("Имя обязательно"),
   email: Yup.string()
@@ -18,20 +20,43 @@ const RegisterSchema = Yup.object().shape({
     .required("Подтвердите пароль"),
 });
 
-const RegisterForm = ({ onSwitchToLogin }) => {
-  const handleSubmit = (values, { setSubmitting }) => {
-    console.log("Register:", values);
-    // TODO: API call
-    setSubmitting(false);
+const RegisterForm = ({ onSwitchToLogin, onSuccess }) => {
+  const [error, setError] = useState("");
+
+  const handleSubmit = async (values, { setSubmitting }) => {
+    try {
+      setError("");
+      const { confirmPassword, ...registerData } = values;
+      const response = await authApi.register(registerData);
+      console.log("Registration success:", response);
+
+      // Закрываем модальное окно или показываем успех
+      if (onSuccess) {
+        onSuccess(response.user);
+      } else {
+        onSwitchToLogin();
+      }
+    } catch (err) {
+      setError(err.response?.data?.message || "Ошибка регистрации");
+      console.error("Registration error:", err);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
     <div className="auth-form">
       <h2 className="auth-form__title">Регистрация</h2>
 
+      {error && (
+        <div className="auth-form__error-message">
+          {error}
+        </div>
+      )}
+
       <Formik
         initialValues={{
-          name: "",
+          firstName: "",
           email: "",
           password: "",
           confirmPassword: "",
@@ -42,15 +67,15 @@ const RegisterForm = ({ onSwitchToLogin }) => {
         {({ isSubmitting }) => (
           <Form className="auth-form__form">
             <div className="auth-form__field">
-              <label htmlFor="name">Имя</label>
+              <label htmlFor="firstName">Имя</label>
               <Field
                 type="text"
-                name="name"
-                id="name"
+                name="firstName"
+                id="firstName"
                 className="auth-form__input"
               />
               <ErrorMessage
-                name="name"
+                name="firstName"
                 component="div"
                 className="auth-form__error"
               />
@@ -106,7 +131,7 @@ const RegisterForm = ({ onSwitchToLogin }) => {
               disabled={isSubmitting}
               className="auth-form__submit"
             >
-              Зарегистрироваться
+              {isSubmitting ? "Регистрация..." : "Зарегистрироваться"}
             </button>
 
             <div className="auth-form__links">

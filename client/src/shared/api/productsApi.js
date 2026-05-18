@@ -1,83 +1,61 @@
-import { mockProducts } from "./mockProducts";
-
-const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 
 export const productsApi = {
   async getAll(filters = {}) {
-    await delay(300);
+    const params = new URLSearchParams();
 
-    let products = [...mockProducts];
+    if (filters.category) params.append('category', filters.category);
+    if (filters.subcategory) params.append('subcategory', filters.subcategory);
+    if (filters.sale) params.append('sale', 'true');
+    if (filters.available !== undefined) params.append('available', filters.available);
+    if (filters.minPrice) params.append('minPrice', filters.minPrice);
+    if (filters.maxPrice) params.append('maxPrice', filters.maxPrice);
 
-    if (filters.category) {
-      products = products.filter((p) => p.category === filters.category);
+    const url = `${API_URL}/products${params.toString() ? '?' + params.toString() : ''}`;
+
+    const response = await fetch(url);
+
+    if (!response.ok) {
+      throw new Error('Failed to fetch products');
     }
 
-    if (filters.subcategory) {
-      products = products.filter((p) => p.subcategory === filters.subcategory);
-    }
-
-    if (filters.sale) {
-      products = products.filter((p) =>
-        p.variants.some((v) => v.price.discount)
-      );
-    }
-
-    if (filters.available !== undefined) {
-      products = products.filter((p) => p.isAvailable === filters.available);
-    }
-
-    if (filters.minPrice || filters.maxPrice) {
-      products = products.filter((p) => {
-        const minProductPrice = Math.min(
-          ...p.variants.map((v) => v.price.current)
-        );
-        if (filters.minPrice && minProductPrice < filters.minPrice)
-          return false;
-        if (filters.maxPrice && minProductPrice > filters.maxPrice)
-          return false;
-        return true;
-      });
-    }
+    const data = await response.json();
 
     return {
-      data: products,
-      total: products.length,
+      data: Array.isArray(data) ? data : [],
+      total: Array.isArray(data) ? data.length : 0,
     };
   },
 
   async getById(id) {
-    await delay(200);
+    const response = await fetch(`${API_URL}/products/${id}`);
 
-    const product = mockProducts.find((p) => p.id === parseInt(id));
-
-    if (!product) {
-      throw new Error("Product not found");
+    if (!response.ok) {
+      throw new Error('Product not found');
     }
+
+    const product = await response.json();
+
+    return { data: product };
+  },
+
+  async getBySlug(slug) {
+    const response = await fetch(`${API_URL}/products/${slug}`);
+
+    if (!response.ok) {
+      throw new Error('Product not found');
+    }
+
+    const product = await response.json();
 
     return { data: product };
   },
 
   async getByCategory(category) {
-    await delay(300);
-
-    const products = mockProducts.filter((p) => p.category === category);
-
-    return {
-      data: products,
-      total: products.length,
-    };
+    return this.getAll({ category });
   },
 
   async getSale() {
-    await delay(300);
-
-    const products = mockProducts.filter((p) =>
-      p.variants.some((v) => v.price.discount)
-    );
-
-    return {
-      data: products,
-      total: products.length,
-    };
+    return this.getAll({ sale: true });
   },
 };

@@ -35,7 +35,7 @@ export const getFooterConfig = (t) => [
     title: t("footer.support"),
     items: [
       t("footer.return"),
-      t("footer.map"),
+      t("footer.offer"),
       t("footer.privacy"),
     ],
   },

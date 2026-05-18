@@ -97,6 +97,16 @@
     margin-top: -4px;
   }
 
+  &__error-message {
+    padding: 12px 16px;
+    background: #fee2e2;
+    border: 1px solid #ef4444;
+    border-radius: 8px;
+    color: #991b1b;
+    font-size: 14px;
+    margin-bottom: 16px;
+  }
+
   &__submit {
     padding: 12px 24px;
     background: var(--primary);

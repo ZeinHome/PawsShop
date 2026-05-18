@@ -1,17 +1,33 @@
 "use client";
 
-import { useState } from "react";
-import {
-  useTranslations,
-  getCategoryMenuConfig,
-} from "@shared";
+import { useEffect, useState } from "react";
+import { useTranslations } from "@shared";
 import Link from "next/link";
 
-const CategoryMenu = () => {
-  const { t, locale } = useTranslations();
-  const categories = getCategoryMenuConfig(t);
+import { getCategories } from "@shared/api/categoriesApi";
+import { mapCategoriesToMenu } from "@shared/lib/mappers/mapCategoriesToMenu";
 
+const CategoryMenu = () => {
+  const { locale } = useTranslations();
+
+  const [categories, setCategories] = useState(
+    [],
+  );
   const [active, setActive] = useState(null);
+
+  useEffect(() => {
+    const load = async () => {
+      try {
+        const data = await getCategories();
+        const mapped = mapCategoriesToMenu(data);
+        setCategories(mapped);
+      } catch (e) {
+        console.error(e);
+      }
+    };
+
+    load();
+  }, []);
 
   const getHref = (item) => {
     if (item.type === "special") {
@@ -39,7 +55,7 @@ const CategoryMenu = () => {
             </div>
 
             <p className="category-menu__title">
-              {item.label}
+              {item.label?.[locale]}
             </p>
           </Link>
 
@@ -57,7 +73,7 @@ const CategoryMenu = () => {
                     href={`/${locale}/categories?category=${item.key}&subcategory=${child.key}`}
                     className="category-menu__subitem"
                   >
-                    {child.label}
+                    {child.label?.[locale]}
                   </Link>
                 </li>
               ))}

@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { memo } from "react";
+import Link from "next/link";
+import { useLocale } from "@shared";
 
 import ProductImage from "./common/ProductImage";
 import ProductTitle from "./common/ProductTitle";
@@ -11,25 +13,36 @@ import DiscountBadge from "./common/DiscountBadge";
 
 import AddToCartButton from "@features/addToCartButton";
 
-const ProductItem = ({ product }) => {
-  const {
-    title,
-    code,
-    image,
-    variants,
-    properties,
-  } = product;
+const ProductItem = ({ product, onProductClick }) => {
+  const { slug, title, images, variants } = product;
   const [activeVariant, setActiveVariant] =
     useState(variants?.[0] || null);
+  const locale = useLocale();
+
+  const productUrl = `/${locale}/product/${slug}`;
+  const firstImage = images?.[0] || null;
 
   return (
     <div className="product-item">
-      <div className="product-item__image">
-        <ProductImage src={image} alt={title} />
-      </div>
+      <Link
+        href={productUrl}
+        className="product-item__image"
+        onClick={onProductClick}
+      >
+        <ProductImage
+          src={firstImage}
+          alt={title}
+        />
+      </Link>
 
       <div className="product-item__info">
-        <ProductTitle title={title} />
+        <Link
+          href={productUrl}
+          className="product-item__title-link"
+          onClick={onProductClick}
+        >
+          <ProductTitle title={title} />
+        </Link>
 
         <ProductVariantSelector
           variants={variants}
@@ -40,7 +53,7 @@ const ProductItem = ({ product }) => {
       </div>
 
       <div className="product-item__bottom">
-        <AddToCartButton product={product} />
+        <AddToCartButton product={product} variant={activeVariant} />
       </div>
 
       <DiscountBadge variant={activeVariant} />

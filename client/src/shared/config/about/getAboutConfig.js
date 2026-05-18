@@ -34,7 +34,7 @@ export const getAboutConfig = (t) => {
       id: 3,
       title: t("about.block3.title"),
       text: t("about.block3.text"),
-      image: "/img/about/about-2.png",
+      image: "/img/about/about-3.png",
 
       location: {
         embedLink:

@@ -9,7 +9,7 @@ const ProductGrid = ({ products }) => {
     <div className="product-grid">
       {products.map((product) => (
         <ProductItem
-          key={product.id}
+          key={product._id || product.id}
           product={product}
         />
       ))}

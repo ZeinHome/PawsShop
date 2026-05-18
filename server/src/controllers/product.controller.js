@@ -1,0 +1,122 @@
+const Product = require("../models/Product");
+
+// Получить все продукты с фильтрацией
+const getProducts = async (req, res) => {
+  try {
+    const { category, subcategory, flavors, age, size, special, brand, sale } = req.query;
+
+    const filter = {};
+
+    if (category) filter.category = category;
+    if (subcategory) filter.subcategory = subcategory;
+    if (brand) filter["brand.slug"] = brand;
+
+    // Фильтрация по множественным параметрам
+    if (flavors) {
+      const flavorsArray = flavors.split(",");
+      filter["filters.flavors"] = { $in: flavorsArray };
+    }
+
+    if (age) {
+      const ageArray = age.split(",");
+      filter["filters.age"] = { $in: ageArray };
+    }
+
+    if (size) {
+      const sizeArray = size.split(",");
+      filter["filters.size"] = { $in: sizeArray };
+    }
+
+    if (special) {
+      const specialArray = special.split(",");
+      filter["filters.special"] = { $in: specialArray };
+    }
+
+    // Фильтрация по скидкам (товары с old price)
+    if (sale === "true") {
+      filter["variants.price.old"] = { $ne: null, $gt: 0 };
+    }
+
+    const products = await Product.find(filter).sort({ createdAt: -1 });
+    res.json(products);
+  } catch (error) {
+    console.error("Error fetching products:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+// Получить продукт по slug
+const getProductBySlug = async (req, res) => {
+  try {
+    const { slug } = req.params;
+    const product = await Product.findOne({ slug });
+
+    if (!product) {
+      return res.status(404).json({
+        message: "Product not found",
+      });
+    }
+
+    res.json(product);
+  } catch (error) {
+    console.error("Error fetching product:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+// Создать продукт
+const createProduct = async (req, res) => {
+  try {
+    const product = new Product(req.body);
+    await product.save();
+    res.status(201).json(product);
+  } catch (error) {
+    console.error("Error creating product:", error);
+    res.status(400).json({ message: error.message });
+  }
+};
+
+// Обновить продукт
+const updateProduct = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const product = await Product.findByIdAndUpdate(id, req.body, {
+      new: true,
+      runValidators: true,
+    });
+
+    if (!product) {
+      return res.status(404).json({ message: "Product not found" });
+    }
+
+    res.json(product);
+  } catch (error) {
+    console.error("Error updating product:", error);
+    res.status(400).json({ message: error.message });
+  }
+};
+
+// Удалить продукт
+const deleteProduct = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const product = await Product.findByIdAndDelete(id);
+
+    if (!product) {
+      return res.status(404).json({ message: "Product not found" });
+    }
+
+    res.json({ message: "Product deleted successfully" });
+  } catch (error) {
+    console.error("Error deleting product:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+module.exports = {
+  getProducts,
+  getProductBySlug,
+  createProduct,
+  updateProduct,
+  deleteProduct,
+};

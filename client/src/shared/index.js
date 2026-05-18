@@ -25,6 +25,7 @@ export { default as SaleIcon } from "./icons/catalog/SaleIcon";
 export { default as InstagramIcon } from "./icons/social-media/InstagramIcon";
 export { default as FaceBookIcon } from "./icons/social-media/FaceBookIcon";
 export { default as YouTubeIcon } from "./icons/social-media/YouTubeIcon";
+export { default as BasketIcon } from "./icons/BasketIcon";
 
 // lib
 export {
@@ -39,6 +40,7 @@ export {
   useLocaleSwitcher,
   useTranslations,
   useLocale,
+  getTranslations,
 } from "./lib/i18n";
 
 export { updatePaginationPosition } from "./lib/swiper";
@@ -46,11 +48,19 @@ export { updatePaginationPosition } from "./lib/swiper";
 export { filterProducts } from "./lib/utils/filterProducts";
 export { getLocalizedProducts } from "./lib/utils/getLocalizedProducts";
 
-export { ModalsProvider, useModals } from "./lib/hooks/useModals";
+export {
+  ModalsProvider,
+  useModals,
+} from "./lib/hooks/useModals";
+
+// contexts
+export { CartProvider, useCart } from "./contexts/CartContext";
+export { ToastProvider, useToast } from "./contexts/ToastContext";
+export { AuthProvider, useAuth } from "./contexts/AuthContext";
 
 // api
 export { productsApi } from "./api/productsApi";
-export { mockProducts } from "./api/mockProducts";
+export { orderApi } from "./api/orderApi";
 
 // ui
 
@@ -62,3 +72,6 @@ export {
 
 export { default as SectionTitle } from "./ui/section-title/SectionTitle";
 export { default as Breadcrumbs } from "./ui/breadcrumbs";
+export { default as ProductCounter } from "./ui/ProductCounter/ProductCounter";
+export { default as Loader } from "./ui/Loader";
+export { default as PageLoader } from "./ui/PageLoader";
