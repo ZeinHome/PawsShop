@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_URL = 'http://localhost:5000/api';
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 
 const api = axios.create({
   baseURL: API_URL,
@@ -11,7 +11,7 @@ const api = axios.create({
 
 export async function getProducts() {
   try {
-    const response = await api.get('/products');
+    const response = await api.get('products');
     return response.data;
   } catch (error) {
     console.error('Error fetching products:', error);
@@ -21,7 +21,7 @@ export async function getProducts() {
 
 export async function getProduct(id) {
   try {
-    const response = await api.get(`/products/${id}`);
+    const response = await api.get(`products/${id}`);
     return response.data;
   } catch (error) {
     console.error('Error fetching product:', error);
@@ -31,7 +31,7 @@ export async function getProduct(id) {
 
 export async function createProduct(data) {
   try {
-    const response = await api.post('/products', data);
+    const response = await api.post('products', data);
     return response.data;
   } catch (error) {
     console.error('Error creating product:', error);
@@ -41,7 +41,7 @@ export async function createProduct(data) {
 
 export async function updateProduct(id, data) {
   try {
-    const response = await api.put(`/products/${id}`, data);
+    const response = await api.put(`products/${id}`, data);
     return response.data;
   } catch (error) {
     console.error('Error updating product:', error);
@@ -51,7 +51,7 @@ export async function updateProduct(id, data) {
 
 export async function deleteProduct(id) {
   try {
-    const response = await api.delete(`/products/${id}`);
+    const response = await api.delete(`products/${id}`);
     return response.data;
   } catch (error) {
     console.error('Error deleting product:', error);
@@ -62,7 +62,7 @@ export async function deleteProduct(id) {
 // Categories API
 export async function getCategories() {
   try {
-    const response = await api.get('/categories');
+    const response = await api.get('categories');
     return response.data;
   } catch (error) {
     console.error('Error fetching categories:', error);
@@ -72,7 +72,7 @@ export async function getCategories() {
 
 export async function getCategoryBySlug(slug) {
   try {
-    const response = await api.get(`/categories/${slug}`);
+    const response = await api.get(`categories/${slug}`);
     return response.data;
   } catch (error) {
     console.error('Error fetching category:', error);
@@ -82,7 +82,7 @@ export async function getCategoryBySlug(slug) {
 
 export async function createCategory(data) {
   try {
-    const response = await api.post('/categories', data);
+    const response = await api.post('categories', data);
     return response.data;
   } catch (error) {
     console.error('Error creating category:', error);
@@ -92,7 +92,7 @@ export async function createCategory(data) {
 
 export async function updateCategory(slug, data) {
   try {
-    const response = await api.put(`/categories/${slug}`, data);
+    const response = await api.put(`categories/${slug}`, data);
     return response.data;
   } catch (error) {
     console.error('Error updating category:', error);
@@ -102,7 +102,7 @@ export async function updateCategory(slug, data) {
 
 export async function deleteCategory(slug) {
   try {
-    const response = await api.delete(`/categories/${slug}`);
+    const response = await api.delete(`categories/${slug}`);
     return response.data;
   } catch (error) {
     console.error('Error deleting category:', error);

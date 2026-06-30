@@ -31,6 +31,9 @@ const orderSchema = new mongoose.Schema({
         min: 1,
       },
       image: String,
+      category: {
+        type: String,
+      },
       variant: {
         size: String,
         color: String,

@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { getCategories } from '../lib/api';
+import { getCharacteristicsBySubcategory } from '../lib/characteristicsConfig';
 
 export default function ProductForm({ product, onSubmit }) {
   const router = useRouter();
@@ -31,23 +32,16 @@ export default function ProductForm({ product, onSubmit }) {
         }]
   );
 
-  const [characteristics, setCharacteristics] = useState({
-    mainFlavor: product?.characteristics?.mainFlavor || '',
-    mainIngredients: product?.characteristics?.mainIngredients || '',
-    composition: product?.characteristics?.composition || '',
-    vitamins: product?.characteristics?.vitamins || '',
-    feedingRecommendations: product?.characteristics?.feedingRecommendations || '',
-    manufacturer: product?.characteristics?.manufacturer || '',
-    country: product?.characteristics?.country || '',
-    animal: product?.characteristics?.animal || '',
-    breedSize: product?.characteristics?.breedSize || '',
-    ageCategory: product?.characteristics?.ageCategory || '',
-    feedType: product?.characteristics?.feedType || '',
-    feedClass: product?.characteristics?.feedClass || '',
-    packaging: product?.characteristics?.packaging || '',
-    weight: product?.characteristics?.weight || '',
-    shelfLife: product?.characteristics?.shelfLife || '',
+  const [characteristics, setCharacteristics] = useState(() => {
+    // Преобразуем Map в обычный объект, если нужно
+    const chars = product?.characteristics || {};
+    if (chars instanceof Map) {
+      return Object.fromEntries(chars);
+    }
+    // Если это уже объект, возвращаем как есть
+    return typeof chars === 'object' ? chars : {};
   });
+  const [availableCharacteristics, setAvailableCharacteristics] = useState([]);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -71,6 +65,24 @@ export default function ProductForm({ product, onSubmit }) {
     }
     loadCategories();
   }, []);
+
+  // Инициализация характеристик при загрузке продукта
+  useEffect(() => {
+    if (product?.subcategory) {
+      const fields = getCharacteristicsBySubcategory(product.subcategory);
+      setAvailableCharacteristics(fields);
+    }
+  }, [product]);
+
+  // Обновляем доступные характеристики при выборе подкатегории
+  useEffect(() => {
+    if (formData.subcategory) {
+      const fields = getCharacteristicsBySubcategory(formData.subcategory);
+      setAvailableCharacteristics(fields);
+    } else {
+      setAvailableCharacteristics([]);
+    }
+  }, [formData.subcategory]);
 
   const translateText = async (text, fromLang = 'uk', toLang = 'ru') => {
     if (!text.trim()) return '';
@@ -179,6 +191,15 @@ export default function ProductForm({ product, onSubmit }) {
         ...prev,
         subcategory: '' // Сбрасываем подкатегорию при смене категории
       }));
+      // Очищаем характеристики при смене категории
+      setCharacteristics({});
+      setAvailableCharacteristics([]);
+    }
+
+    // Обработка изменения подкатегории
+    if (name === 'subcategory') {
+      // Очищаем старые характеристики при смене подкатегории
+      setCharacteristics({});
     }
 
     // Автоматический перевод с украинского на русский и генерация slug
@@ -246,6 +267,22 @@ export default function ProductForm({ product, onSubmit }) {
     }
   };
 
+  const moveVariantUp = (index) => {
+    if (index > 0) {
+      const newVariants = [...variants];
+      [newVariants[index - 1], newVariants[index]] = [newVariants[index], newVariants[index - 1]];
+      setVariants(newVariants);
+    }
+  };
+
+  const moveVariantDown = (index) => {
+    if (index < variants.length - 1) {
+      const newVariants = [...variants];
+      [newVariants[index], newVariants[index + 1]] = [newVariants[index + 1], newVariants[index]];
+      setVariants(newVariants);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -273,10 +310,10 @@ export default function ProductForm({ product, onSubmit }) {
         subcategory: formData.subcategory,
         brand: {
           name: {
-            uk: formData.brandName,
-            ru: formData.brandName,
+            uk: characteristics.brand || '',
+            ru: characteristics.brand || '',
           },
-          slug: formData.brandSlug,
+          slug: characteristics.brandSlug || '',
         },
         images: images,
         characteristics: characteristics,
@@ -406,10 +443,10 @@ export default function ProductForm({ product, onSubmit }) {
                 id="slug"
                 name="slug"
                 value={formData.slug}
-                onChange={handleChange}
+                readOnly
                 required
                 placeholder="premium-dog-food"
-                className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all text-gray-900 placeholder-gray-500"
+                className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl bg-gray-50 text-gray-600 cursor-not-allowed"
               />
               <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
                 <span className="text-xs text-gray-600 bg-gray-100 px-2 py-1 rounded font-medium">Авто</span>
@@ -477,38 +514,6 @@ export default function ProductForm({ product, onSubmit }) {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-6 mt-6">
-          <div>
-            <label htmlFor="brandName" className="block text-sm font-semibold text-gray-700 mb-2">
-              Бренд
-            </label>
-            <input
-              type="text"
-              id="brandName"
-              name="brandName"
-              value={formData.brandName}
-              onChange={handleChange}
-              placeholder="Royal Canin"
-              className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all text-gray-900 placeholder-gray-500"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="brandSlug" className="block text-sm font-semibold text-gray-700 mb-2">
-              Slug бренда
-            </label>
-            <input
-              type="text"
-              id="brandSlug"
-              name="brandSlug"
-              value={formData.brandSlug}
-              onChange={handleChange}
-              placeholder="royal-canin"
-              className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all text-gray-900 placeholder-gray-500"
-            />
-          </div>
-        </div>
-
         <div className="mt-6">
           <label htmlFor="images" className="block text-sm font-semibold text-gray-700 mb-3">
             Изображения товара
@@ -571,204 +576,124 @@ export default function ProductForm({ product, onSubmit }) {
           <h2 className="text-2xl font-bold text-gray-900">Характеристики товара</h2>
         </div>
 
-        <div className="grid grid-cols-2 gap-6">
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
-              Основной вкус
-            </label>
-            <input
-              type="text"
-              value={characteristics.mainFlavor}
-              onChange={(e) => setCharacteristics(prev => ({ ...prev, mainFlavor: e.target.value }))}
-              placeholder="Утка"
-              className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all text-gray-900 placeholder-gray-500"
-            />
+        {!formData.subcategory ? (
+          <div className="text-center py-12">
+            <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-orange-100 to-red-100 rounded-full mb-4">
+              <svg className="w-8 h-8 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">Выберите подкатегорию</h3>
+            <p className="text-gray-500">Характеристики будут доступны после выбора подкатегории товара</p>
           </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-6">
+            {availableCharacteristics.map((field) => {
+              // Обработка полей бренда из characteristics
+              if (field.key === 'brand') {
+                return (
+                  <div key={field.key}>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                      {field.label}
+                    </label>
+                    <input
+                      type="text"
+                      value={characteristics[field.key] || ''}
+                      onChange={(e) => {
+                        const brandName = e.target.value;
+                        setCharacteristics(prev => ({
+                          ...prev,
+                          [field.key]: brandName,
+                          brandSlug: brandName.trim() ? generateSlug(brandName) : ''
+                        }));
+                      }}
+                      placeholder={field.placeholder}
+                      className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all text-gray-900 placeholder-gray-500"
+                    />
+                  </div>
+                );
+              }
 
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
-              Основные ингредиенты
-            </label>
-            <input
-              type="text"
-              value={characteristics.mainIngredients}
-              onChange={(e) => setCharacteristics(prev => ({ ...prev, mainIngredients: e.target.value }))}
-              placeholder="Утка, гарбуз"
-              className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all text-gray-900 placeholder-gray-500"
-            />
-          </div>
+              if (field.key === 'brandSlug') {
+                return (
+                  <div key={field.key}>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                      {field.label}
+                    </label>
+                    <div className="relative">
+                      <input
+                        type="text"
+                        value={characteristics[field.key] || ''}
+                        readOnly
+                        placeholder={field.placeholder}
+                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl bg-gray-50 text-gray-600 cursor-not-allowed"
+                      />
+                      <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                        <span className="text-xs text-gray-600 bg-gray-100 px-2 py-1 rounded font-medium">Авто</span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              }
 
-          <div className="col-span-2">
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
-              Состав
-            </label>
-            <textarea
-              value={characteristics.composition}
-              onChange={(e) => setCharacteristics(prev => ({ ...prev, composition: e.target.value }))}
-              rows={4}
-              placeholder="Свіже м'ясо качки без кісток (30%), дегідратований білок качки (28%)..."
-              className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all text-gray-900 placeholder-gray-500 resize-none"
-            />
-          </div>
+              // Обработка textarea полей
+              if (field.type === 'textarea') {
+                return (
+                  <div key={field.key} className="col-span-2">
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                      {field.label}
+                    </label>
+                    <textarea
+                      value={characteristics[field.key] || ''}
+                      onChange={(e) => setCharacteristics(prev => ({ ...prev, [field.key]: e.target.value }))}
+                      rows={4}
+                      placeholder={field.placeholder}
+                      className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all text-gray-900 placeholder-gray-500 resize-none"
+                    />
+                  </div>
+                );
+              }
 
-          <div className="col-span-2">
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
-              Витамины и добавки
-            </label>
-            <textarea
-              value={characteristics.vitamins}
-              onChange={(e) => setCharacteristics(prev => ({ ...prev, vitamins: e.target.value }))}
-              rows={4}
-              placeholder="Вітамін A — 18000 МО, Вітамін D3 — 1200 МО..."
-              className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all text-gray-900 placeholder-gray-500 resize-none"
-            />
-          </div>
+              // Обработка select полей
+              if (field.type === 'select') {
+                return (
+                  <div key={field.key}>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                      {field.label}
+                    </label>
+                    <select
+                      value={characteristics[field.key] || ''}
+                      onChange={(e) => setCharacteristics(prev => ({ ...prev, [field.key]: e.target.value }))}
+                      className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all text-gray-900 bg-white"
+                    >
+                      {field.options.map(option => (
+                        <option key={option} value={option}>
+                          {option || 'Выберите животное'}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                );
+              }
 
-          <div className="col-span-2">
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
-              Рекомендации по кормлению
-            </label>
-            <textarea
-              value={characteristics.feedingRecommendations}
-              onChange={(e) => setCharacteristics(prev => ({ ...prev, feedingRecommendations: e.target.value }))}
-              rows={4}
-              placeholder="Добова норма залежить від активності кота..."
-              className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all text-gray-900 placeholder-gray-500 resize-none"
-            />
+              // Обработка обычных text полей
+              return (
+                <div key={field.key}>
+                  <label className="block text-sm font-semibold text-gray-700 mb-2">
+                    {field.label}
+                  </label>
+                  <input
+                    type="text"
+                    value={characteristics[field.key] || ''}
+                    onChange={(e) => setCharacteristics(prev => ({ ...prev, [field.key]: e.target.value }))}
+                    placeholder={field.placeholder}
+                    className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all text-gray-900 placeholder-gray-500"
+                  />
+                </div>
+              );
+            })}
           </div>
-
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
-              Производитель
-            </label>
-            <input
-              type="text"
-              value={characteristics.manufacturer}
-              onChange={(e) => setCharacteristics(prev => ({ ...prev, manufacturer: e.target.value }))}
-              placeholder="Farmina"
-              className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all text-gray-900 placeholder-gray-500"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
-              Страна производства
-            </label>
-            <input
-              type="text"
-              value={characteristics.country}
-              onChange={(e) => setCharacteristics(prev => ({ ...prev, country: e.target.value }))}
-              placeholder="Сербія"
-              className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all text-gray-900 placeholder-gray-500"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
-              Животное
-            </label>
-            <select
-              value={characteristics.animal}
-              onChange={(e) => setCharacteristics(prev => ({ ...prev, animal: e.target.value }))}
-              className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all text-gray-900 bg-white"
-            >
-              <option value="">Выберите животное</option>
-              <option value="Собаки">Собаки</option>
-              <option value="Коти/кішки">Коти/кішки</option>
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
-              Размер породы
-            </label>
-            <input
-              type="text"
-              value={characteristics.breedSize}
-              onChange={(e) => setCharacteristics(prev => ({ ...prev, breedSize: e.target.value }))}
-              placeholder="Без обмежень"
-              className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all text-gray-900 placeholder-gray-500"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
-              Возраст животного
-            </label>
-            <input
-              type="text"
-              value={characteristics.ageCategory}
-              onChange={(e) => setCharacteristics(prev => ({ ...prev, ageCategory: e.target.value }))}
-              placeholder="Без обмежень"
-              className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all text-gray-900 placeholder-gray-500"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
-              Вид корма
-            </label>
-            <input
-              type="text"
-              value={characteristics.feedType}
-              onChange={(e) => setCharacteristics(prev => ({ ...prev, feedType: e.target.value }))}
-              placeholder="Гіпоалергенний"
-              className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all text-gray-900 placeholder-gray-500"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
-              Класс корма
-            </label>
-            <input
-              type="text"
-              value={characteristics.feedClass}
-              onChange={(e) => setCharacteristics(prev => ({ ...prev, feedClass: e.target.value }))}
-              placeholder="Холістик"
-              className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all text-gray-900 placeholder-gray-500"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
-              Форма выпуска
-            </label>
-            <input
-              type="text"
-              value={characteristics.packaging}
-              onChange={(e) => setCharacteristics(prev => ({ ...prev, packaging: e.target.value }))}
-              placeholder="Вакуумна упаковка"
-              className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all text-gray-900 placeholder-gray-500"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
-              Вес (кг)
-            </label>
-            <input
-              type="text"
-              value={characteristics.weight}
-              onChange={(e) => setCharacteristics(prev => ({ ...prev, weight: e.target.value }))}
-              placeholder="1.5"
-              className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all text-gray-900 placeholder-gray-500"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
-              Срок годности (месяцев)
-            </label>
-            <input
-              type="text"
-              value={characteristics.shelfLife}
-              onChange={(e) => setCharacteristics(prev => ({ ...prev, shelfLife: e.target.value }))}
-              placeholder="18"
-              className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all text-gray-900 placeholder-gray-500"
-            />
-          </div>
-        </div>
+        )}
       </div>
 
       <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-8">
@@ -796,17 +721,44 @@ export default function ProductForm({ product, onSubmit }) {
         <div className="space-y-4">
           {variants.map((variant, index) => (
             <div key={index} className="border-2 border-gray-200 rounded-xl p-6 relative hover:border-gray-300 transition-colors bg-gray-50">
-              {variants.length > 1 && (
-                <button
-                  type="button"
-                  onClick={() => removeVariant(index)}
-                  className="absolute top-4 right-4 w-8 h-8 bg-red-100 text-red-600 rounded-lg hover:bg-red-200 transition-colors flex items-center justify-center"
-                >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
-              )}
+              <div className="absolute top-4 right-4 flex gap-2">
+                {variants.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => moveVariantUp(index)}
+                      disabled={index === 0}
+                      className="w-8 h-8 bg-blue-100 text-blue-600 rounded-lg hover:bg-blue-200 transition-colors flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed"
+                      title="Переместить вверх"
+                    >
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => moveVariantDown(index)}
+                      disabled={index === variants.length - 1}
+                      className="w-8 h-8 bg-blue-100 text-blue-600 rounded-lg hover:bg-blue-200 transition-colors flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed"
+                      title="Переместить вниз"
+                    >
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => removeVariant(index)}
+                      className="w-8 h-8 bg-red-100 text-red-600 rounded-lg hover:bg-red-200 transition-colors flex items-center justify-center"
+                      title="Удалить вариант"
+                    >
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                    </button>
+                  </>
+                )}
+              </div>
 
               <div className="flex items-center mb-4">
                 <span className="inline-flex items-center justify-center w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 text-white text-sm font-bold rounded-lg mr-2">

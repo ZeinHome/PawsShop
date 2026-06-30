@@ -31,6 +31,7 @@ export const HeaderActions = () => {
     onAuth: handleAuthClick,
     onTheme: toggleTheme,
     onLocale: switchLocale,
+    isAuthenticated: !!user, // Передаём статус авторизации
   });
 
   return (

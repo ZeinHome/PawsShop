@@ -19,8 +19,16 @@ api.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
 
-    // Если получили 401 и это не повторный запрос
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    // Список URL, которые не требуют повторного запроса при 401
+    const skipRetryUrls = ['/auth/refresh', '/auth/me', '/auth/login', '/auth/register'];
+    const shouldSkipRetry = skipRetryUrls.some(url => originalRequest.url?.includes(url));
+
+    // Если получили 401 и это не повторный запрос и это не auth endpoint
+    if (
+      error.response?.status === 401 &&
+      !originalRequest._retry &&
+      !shouldSkipRetry
+    ) {
       originalRequest._retry = true;
 
       try {
@@ -29,13 +37,7 @@ api.interceptors.response.use(
         // Повторяем оригинальный запрос
         return api(originalRequest);
       } catch (refreshError) {
-        // Если обновление не удалось, перенаправляем на логин
-        if (typeof window !== "undefined") {
-          // Сохраняем текущий URL для редиректа после логина
-          const currentPath = window.location.pathname;
-          localStorage.setItem("redirectAfterLogin", currentPath);
-          window.location.href = "/login";
-        }
+        // Если обновление не удалось, тихо возвращаем ошибку (не редиректим)
         return Promise.reject(refreshError);
       }
     }

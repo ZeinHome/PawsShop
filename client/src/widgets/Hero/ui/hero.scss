@@ -1,4 +1,6 @@
 .hero {
+  position: relative;
+
   .swiper {
     width: 100%;
     height: 450px;
@@ -6,9 +8,11 @@
 
   &__slide {
     position: relative;
+    display: block;
     height: 100%;
     overflow: hidden;
     border-radius: $r-desktop;
+    cursor: pointer;
 
     img {
       width: 100%;
@@ -22,37 +26,33 @@
     }
   }
 
-  &__overlay {
-    position: absolute;
-    inset: 0;
+  .swiper-button-prev,
+  .swiper-button-next {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    color: #1f2937;
 
-    background: linear-gradient(
-      to top,
-      rgba(0, 0, 0, 0.6),
-      rgba(0, 0, 0, 0.2),
-      transparent
-    );
-    z-index: 1;
+    width: 50px !important;
+    height: 50px !important;
+    transition: all 0.3s ease;
+    z-index: 10;
+
+    &:hover {
+      transform: scale(1.15);
+    }
   }
 
-  &__content {
-    position: absolute;
-    bottom: 30px;
+  .swiper-button-prev {
     left: 30px;
-    z-index: 2;
+  }
 
-    color: white;
-    max-width: 500px;
+  .swiper-button-next {
+    right: 30px;
+  }
 
-    h2 {
-      font-size: 28px;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-
-    p {
-      font-size: 16px;
-      opacity: 0.9;
-    }
+  .swiper-button-disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
   }
 }

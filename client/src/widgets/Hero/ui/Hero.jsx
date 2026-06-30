@@ -5,7 +5,9 @@ import {
   SwiperSlide,
 } from "swiper/react";
 import "swiper/css";
-import { Autoplay } from "swiper/modules";
+import "swiper/css/navigation";
+import { Autoplay, Navigation } from "swiper/modules";
+import Link from "next/link";
 
 import {
   useTranslations,
@@ -22,9 +24,10 @@ const Hero = () => {
   return (
     <section className="hero section-margin">
       <Swiper
-        modules={[Autoplay]}
+        modules={[Autoplay, Navigation]}
         spaceBetween={24}
         slidesPerView={1}
+        navigation={true}
         autoplay={{
           delay: 10000,
           disableOnInteraction: false,
@@ -33,19 +36,12 @@ const Hero = () => {
       >
         {slides.map((slide) => (
           <SwiperSlide key={slide.id}>
-            <div className="hero__slide">
+            <Link href={slide.link} className="hero__slide">
               <img
                 src={slide.image}
                 alt={slide.title}
               />
-
-              <div className="hero__overlay" />
-
-              <div className="hero__content">
-                <h2>{slide.title}</h2>
-                <p>{slide.subtitle}</p>
-              </div>
-            </div>
+            </Link>
           </SwiperSlide>
         ))}
       </Swiper>

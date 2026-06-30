@@ -93,6 +93,12 @@ const ProductSchema = new mongoose.Schema(
       special: [String], // Особенности: ["гипоаллергенный", "беззерновой", "органический"]
     },
 
+    characteristics: {
+      type: Map,
+      of: String,
+      default: {},
+    },
+
     properties: {
       type: Map,
       of: [String],

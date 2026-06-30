@@ -64,6 +64,35 @@ const getProductBySlug = async (req, res) => {
   }
 };
 
+// Получить продукт по ID
+const getProductById = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const product = await Product.findById(id);
+
+    if (!product) {
+      return res.status(404).json({
+        message: "Product not found",
+      });
+    }
+
+    // Преобразуем продукт в объект
+    const productObj = product.toObject();
+
+    // Преобразуем Map в обычный объект
+    if (productObj.characteristics instanceof Map) {
+      productObj.characteristics = Object.fromEntries(productObj.characteristics);
+    } else if (!productObj.characteristics) {
+      productObj.characteristics = {};
+    }
+
+    res.json(productObj);
+  } catch (error) {
+    console.error("Error fetching product by ID:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
 // Создать продукт
 const createProduct = async (req, res) => {
   try {
@@ -116,6 +145,7 @@ const deleteProduct = async (req, res) => {
 module.exports = {
   getProducts,
   getProductBySlug,
+  getProductById,
   createProduct,
   updateProduct,
   deleteProduct,

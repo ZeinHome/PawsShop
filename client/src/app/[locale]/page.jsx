@@ -13,8 +13,10 @@ export default async function Home({ params }) {
   const { locale = "uk" } = await params;
   const catalog = getCatalogConfig(locale);
 
+  const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+
   const res = await fetch(
-    "http://localhost:5000/api/products",
+    `${API_URL}/products`,
     {
       cache: "no-store",
     },

@@ -4,7 +4,9 @@ import ProductDetailView from "@widgets/ProductDetailView";
 const ProductPage = async ({ params }) => {
   const { locale, slug } = await params;
 
-  const res = await fetch(`http://localhost:5000/api/products/slug/${slug}`, {
+  const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+
+  const res = await fetch(`${API_URL}/products/slug/${slug}`, {
     cache: "no-store",
   });
 

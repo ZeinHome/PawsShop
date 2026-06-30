@@ -3,19 +3,14 @@ export const getHeroConfig = (t, locale) => {
     slides: [
       {
         id: 1,
-        title: t("hero.sale"),
         image: "/img/uk/banner-1-ua.png",
+        link: `/${locale}/categories?sale=true`,
       },
       {
         id: 2,
-        title: t("hero.sale"),
         image: "/img/uk/banner-2-ua.png",
+        link: `/${locale}/categories?sale=true`,
       },
     ],
   };
 };
-
-//  image:
-// locale === "uk"
-// ? "/img/uk/banner-1-ua.png"
-// : "/img/ru/banner-1.png",

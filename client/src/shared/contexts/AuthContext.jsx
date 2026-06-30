@@ -16,9 +16,21 @@ export const AuthProvider = ({ children }) => {
 
   const checkAuth = async () => {
     try {
+      // Проверяем наличие токена перед запросом
+      const hasToken = document.cookie.includes('accessToken');
+      if (!hasToken) {
+        setUser(null);
+        setLoading(false);
+        return;
+      }
+
       const response = await authApi.getMe();
       setUser(response.user);
     } catch (error) {
+      // Тихо обрабатываем 401 - пользователь просто не авторизован
+      if (error.response?.status !== 401) {
+        console.error('Auth check error:', error);
+      }
       setUser(null);
     } finally {
       setLoading(false);

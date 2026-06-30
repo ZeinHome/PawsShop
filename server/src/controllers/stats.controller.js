@@ -54,6 +54,113 @@ exports.getStats = async (req, res) => {
   }
 };
 
+// Новая функция для получения статистики по месяцам
+exports.getMonthlyStats = async (req, res) => {
+  try {
+    // Получаем данные за последние 6 месяцев
+    const sixMonthsAgo = new Date();
+    sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
+
+    const monthlyData = await Order.aggregate([
+      {
+        $match: {
+          createdAt: { $gte: sixMonthsAgo },
+          status: { $ne: "cancelled" } // Исключаем отмененные заказы
+        }
+      },
+      {
+        $group: {
+          _id: {
+            year: { $year: "$createdAt" },
+            month: { $month: "$createdAt" }
+          },
+          revenue: { $sum: "$total" },
+          orders: { $sum: 1 }
+        }
+      },
+      {
+        $sort: { "_id.year": 1, "_id.month": 1 }
+      }
+    ]);
+
+    // Форматируем данные для фронтенда
+    const monthNames = ["Янв", "Фев", "Мар", "Апр", "Май", "Июн", "Июл", "Авг", "Сен", "Окт", "Ноя", "Дек"];
+
+    const formattedData = monthlyData.map(item => ({
+      month: monthNames[item._id.month - 1],
+      year: item._id.year,
+      revenue: Math.round(item.revenue),
+      orders: item.orders
+    }));
+
+    res.json(formattedData);
+  } catch (error) {
+    console.error("Error fetching monthly stats:", error);
+    res.status(500).json({ message: "Ошибка при получении статистики по месяцам" });
+  }
+};
+
+// Новая функция для получения продаж по категориям
+exports.getCategoryStats = async (req, res) => {
+  try {
+    const categoryData = await Order.aggregate([
+      {
+        $match: {
+          status: { $ne: "cancelled" } // Исключаем отмененные заказы
+        }
+      },
+      {
+        $unwind: "$items" // Разворачиваем массив товаров
+      },
+      {
+        $match: {
+          "items.category": { $exists: true, $ne: null } // Только товары с категорией
+        }
+      },
+      {
+        $group: {
+          _id: "$items.category",
+          sales: { $sum: { $multiply: ["$items.price", "$items.quantity"] } },
+          quantity: { $sum: "$items.quantity" }
+        }
+      },
+      {
+        $sort: { sales: -1 } // Сортируем по убыванию продаж
+      },
+      {
+        $limit: 5 // Топ 5 категорий
+      }
+    ]);
+
+    // Маппинг категорий на русские названия
+    const categoryNames = {
+      'dogs': 'Собаки',
+      'cats': 'Кошки',
+      'dry_food': 'Сухой корм',
+      'wet_food': 'Влажный корм',
+      'treats': 'Лакомства',
+      'fillers': 'Наполнители',
+      'toilets': 'Туалеты',
+      'toys': 'Игрушки',
+      'ammunition': 'Амуниция',
+      'carriers': 'Переноски',
+      'aquarium': 'Аквариумы',
+      'pond': 'Пруды'
+    };
+
+    const formattedData = categoryData.map(item => ({
+      name: categoryNames[item._id] || item._id || 'Без категории',
+      sales: Math.round(item.sales),
+      quantity: item.quantity
+    }));
+
+    res.json(formattedData);
+  } catch (error) {
+    console.error("Error fetching category stats:", error);
+    res.status(500).json({ message: "Ошибка при получении статистики по категориям" });
+  }
+};
+
 exports.getAllOrders = async (req, res) => {
   try {
     const orders = await Order.find()

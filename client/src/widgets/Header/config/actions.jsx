@@ -8,10 +8,10 @@ import {
   BasketIcon,
 } from "@shared";
 
-export const getHeaderActions = ({ locale, onSearch, onCart, onWishlist, onAuth, onTheme, onLocale }) => {
+export const getHeaderActions = ({ locale, onSearch, onCart, onWishlist, onAuth, onTheme, onLocale, isAuthenticated }) => {
   const CurrentLocaleIcon = locale === "uk" ? UkFlagIcon : null;
 
-  return [
+  const actions = [
     {
       type: "search",
       label: <SearchIcon className="icon" />,
@@ -22,11 +22,18 @@ export const getHeaderActions = ({ locale, onSearch, onCart, onWishlist, onAuth,
       label: <BasketIcon className="icon" />,
       onClick: onCart,
     },
-    {
+  ];
+
+  // Показываем wishlist только для авторизованных
+  if (isAuthenticated) {
+    actions.push({
       type: "wishlist",
       label: <FavoriteIcon className="icon" />,
       onClick: onWishlist,
-    },
+    });
+  }
+
+  actions.push(
     {
       type: "profile",
       label: <UserIcon className="icon" />,
@@ -51,6 +58,8 @@ export const getHeaderActions = ({ locale, onSearch, onCart, onWishlist, onAuth,
         </div>
       ),
       onClick: onLocale,
-    },
-  ];
+    }
+  );
+
+  return actions;
 };

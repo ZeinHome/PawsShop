@@ -21,8 +21,10 @@ const CategoriesPage = async ({
     resolvedParams,
   );
 
+  const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+
   const res = await fetch(
-    `http://localhost:5000/api/products?${query.toString()}`,
+    `${API_URL}/products?${query.toString()}`,
     {
       cache: "no-store",
       headers: {

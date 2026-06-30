@@ -13,7 +13,8 @@ export default function UsersPage() {
 
   const fetchUsers = async () => {
     try {
-      const response = await fetch("http://localhost:5000/api/admin/recent-users?limit=100");
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+      const response = await fetch(`${API_URL}/admin/recent-users?limit=100`);
       const data = await response.json();
       setUsers(data);
     } catch (error) {

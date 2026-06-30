@@ -92,6 +92,7 @@ export default function CheckoutPage() {
           price: item.price,
           quantity: item.quantity,
           image: item.image,
+          category: item.category,
           variant: item.variant,
         })),
         shippingAddress: {

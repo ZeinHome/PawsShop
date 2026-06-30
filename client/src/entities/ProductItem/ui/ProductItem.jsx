@@ -10,11 +10,16 @@ import ProductTitle from "./common/ProductTitle";
 import ProductPrice from "./common/ProductPrice";
 import ProductVariantSelector from "./common/ProductVariantSelector";
 import DiscountBadge from "./common/DiscountBadge";
+import Favorite from "./common/Favorite";
 
 import AddToCartButton from "@features/addToCartButton";
 
-const ProductItem = ({ product, onProductClick }) => {
-  const { slug, title, images, variants } = product;
+const ProductItem = ({
+  product,
+  onProductClick,
+}) => {
+  const { slug, title, images, variants } =
+    product;
   const [activeVariant, setActiveVariant] =
     useState(variants?.[0] || null);
   const locale = useLocale();
@@ -53,10 +58,14 @@ const ProductItem = ({ product, onProductClick }) => {
       </div>
 
       <div className="product-item__bottom">
-        <AddToCartButton product={product} variant={activeVariant} />
+        <AddToCartButton
+          product={product}
+          variant={activeVariant}
+        />
       </div>
 
       <DiscountBadge variant={activeVariant} />
+      <Favorite productId={product._id || product.id} />
     </div>
   );
 };

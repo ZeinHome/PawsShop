@@ -1,7 +1,16 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // Пустой turbopack config для совместимости с Next.js 16
-  turbopack: {},
+  turbopack: {
+    root: 'C:/Users/ZeinHome/Desktop/PawsShoop/admin-panel',
+  },
+  async rewrites() {
+    return [
+      {
+        source: '/api/:path*',
+        destination: 'http://localhost:5000/api/:path*',
+      },
+    ];
+  },
 };
 
 export default nextConfig;

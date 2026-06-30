@@ -49,10 +49,11 @@
     cursor: pointer;
 
     &:hover {
-      background-color: var(--color-primary-hover);
+      background-color: var(
+        --color-primary-hover
+      );
     }
 
- 
     svg {
       width: 20px;
       height: 20px;
@@ -87,7 +88,6 @@
   &__item {
     cursor: pointer;
 
-    a,
     p {
       display: inline-block;
       font-size: 18px;
