@@ -1,44 +1,72 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import {
+  useState,
+  useEffect,
+  useMemo,
+  useRef,
+} from "react";
+
 import Fuse from "fuse.js";
+
 import {
   useModals,
   getLocalizedProducts,
+  MODALS,
 } from "@shared";
+
 import { useTranslations } from "@shared";
+
 import ProductItem from "@entities/ProductItem";
 
 const SearchModal = () => {
   const {
-    isModalOpen,
-    setIsModalOpen,
+    modal,
+    closeModal,
     registerModalRef,
+    clearModalRef,
   } = useModals();
+
+  const modalRef = useRef(null);
+
   const { locale } = useTranslations();
+
   const [searchQuery, setSearchQuery] =
     useState("");
+
   const [searchResults, setSearchResults] =
     useState([]);
+
   const [products, setProducts] = useState([]);
 
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
-        const res = await fetch(`${API_URL}/products`);
+        const API_URL =
+          process.env.NEXT_PUBLIC_API_URL ||
+          "http://localhost:5000/api";
+
+        const res = await fetch(
+          `${API_URL}/products`,
+        );
+
         const data = await res.json();
+
         setProducts(data);
       } catch (error) {
-        console.error("Failed to fetch products:", error);
+        console.error(
+          "Failed to fetch products:",
+          error,
+        );
       }
     };
+
     fetchProducts();
   }, []);
 
   const localizedProducts = useMemo(
     () => getLocalizedProducts(products, locale),
-    [products, locale]
+    [products, locale],
   );
 
   const fuse = useMemo(
@@ -49,15 +77,19 @@ const SearchModal = () => {
         ignoreLocation: true,
         minMatchCharLength: 2,
       }),
-    [localizedProducts]
+    [localizedProducts],
   );
 
   useEffect(() => {
-    if (isModalOpen === "search") {
+    if (modal.type === MODALS.SEARCH) {
+      registerModalRef(modalRef.current);
+
       setSearchQuery("");
       setSearchResults([]);
     }
-  }, [isModalOpen]);
+
+    return clearModalRef;
+  }, [modal]);
 
   useEffect(() => {
     if (searchQuery.trim().length < 2) {
@@ -66,19 +98,26 @@ const SearchModal = () => {
     }
 
     const results = fuse.search(searchQuery);
-    setSearchResults(results.map((result) => result.item));
+
+    setSearchResults(
+      results.map((result) => result.item),
+    );
   }, [searchQuery, fuse]);
 
-  if (isModalOpen !== "search") return null;
+  if (modal.type !== MODALS.SEARCH) {
+    return null;
+  }
 
   const handleClose = () => {
-    setIsModalOpen(null);
+    closeModal();
+
     setSearchQuery("");
+
     setSearchResults([]);
   };
 
   return (
-    <div className="search-modal">
+    <div ref={modalRef} className="search-modal">
       <div className="search-modal__header">
         <div className="container">
           <div className="search-modal__header-content">
@@ -92,6 +131,7 @@ const SearchModal = () => {
               }
               autoFocus
             />
+
             <button
               className="search-modal__close"
               onClick={handleClose}
@@ -114,10 +154,13 @@ const SearchModal = () => {
               <p className="search-modal__count">
                 Знайдено: {searchResults.length}
               </p>
+
               <div className="search-modal__grid">
                 {searchResults.map((product) => (
                   <ProductItem
-                    key={product._id || product.id}
+                    key={
+                      product._id || product.id
+                    }
                     product={product}
                     onProductClick={handleClose}
                   />

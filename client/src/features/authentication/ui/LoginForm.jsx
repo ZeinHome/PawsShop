@@ -1,51 +1,50 @@
 "use client";
 
-import { Formik, Form, Field, ErrorMessage } from "formik";
-import * as Yup from "yup";
-import { authApi } from "@shared/api/authApi";
-import { useCart } from "@shared";
+import {
+  Formik,
+  Form,
+  Field,
+  ErrorMessage,
+} from "formik";
+
 import { useState } from "react";
 
-const LoginSchema = Yup.object().shape({
-  email: Yup.string()
-    .email("Неверный формат email")
-    .required("Email обязателен"),
-  password: Yup.string()
-    .min(6, "Минимум 6 символов")
-    .required("Пароль обязателен"),
-});
+import { useAuthActions } from "../hooks/useAuthActions";
+import { loginSchema } from "../lib/loginSchema";
 
-const LoginForm = ({ onSwitchToRegister, onSwitchToRestore, onSuccess }) => {
+import {
+  useModals,
+  MODALS,
+  AUTH_TABS,
+} from "@shared";
+
+const LoginForm = () => {
   const [error, setError] = useState("");
-  const { mergeGuestCart } = useCart();
 
-  const handleSubmit = async (values, { setSubmitting }) => {
-    try {
-      setError("");
-      const response = await authApi.login(values);
-      console.log("Login success:", response);
+  const { login } = useAuthActions();
 
-      // Merge guest cart with user cart
-      // Если у пользователя есть корзина на сервере, передаем её
-      // Пока используем пустой массив (TODO: загрузить с сервера)
-      const userCartItems = response.cart || [];
-      mergeGuestCart(userCartItems);
+  const { openModal, closeModal } = useModals();
 
-      // Закрываем модальное окно или обновляем состояние
-      if (onSuccess) {
-        onSuccess(response.user);
-      }
-    } catch (err) {
-      setError(err.response?.data?.message || "Ошибка входа");
-      console.error("Login error:", err);
-    } finally {
-      setSubmitting(false);
+  const handleSubmit = async (
+    values,
+    { setSubmitting },
+  ) => {
+    setError("");
+
+    const result = await login(values);
+
+    if (!result.success) {
+      setError(result.message);
+    } else {
+      closeModal();
     }
+
+    setSubmitting(false);
   };
 
   return (
     <div className="auth-form">
-      <h2 className="auth-form__title">Вход</h2>
+      <h2 className="auth-form__title">Вхід</h2>
 
       {error && (
         <div className="auth-form__error-message">
@@ -54,20 +53,24 @@ const LoginForm = ({ onSwitchToRegister, onSwitchToRestore, onSuccess }) => {
       )}
 
       <Formik
-        initialValues={{ email: "", password: "" }}
-        validationSchema={LoginSchema}
+        initialValues={{
+          email: "",
+          password: "",
+        }}
+        validationSchema={loginSchema}
         onSubmit={handleSubmit}
       >
         {({ isSubmitting }) => (
           <Form className="auth-form__form">
             <div className="auth-form__field">
-              <label htmlFor="email">Email</label>
+              <label>Email</label>
+
               <Field
-                type="email"
                 name="email"
-                id="email"
+                type="email"
                 className="auth-form__input"
               />
+
               <ErrorMessage
                 name="email"
                 component="div"
@@ -76,13 +79,14 @@ const LoginForm = ({ onSwitchToRegister, onSwitchToRestore, onSuccess }) => {
             </div>
 
             <div className="auth-form__field">
-              <label htmlFor="password">Пароль</label>
+              <label>Пароль</label>
+
               <Field
-                type="password"
                 name="password"
-                id="password"
+                type="password"
                 className="auth-form__input"
               />
+
               <ErrorMessage
                 name="password"
                 component="div"
@@ -95,23 +99,34 @@ const LoginForm = ({ onSwitchToRegister, onSwitchToRestore, onSuccess }) => {
               disabled={isSubmitting}
               className="auth-form__submit"
             >
-              {isSubmitting ? "Вход..." : "Войти"}
+              {isSubmitting
+                ? "Вхід..."
+                : "Увійти"}
             </button>
 
             <div className="auth-form__links">
               <button
                 type="button"
-                onClick={onSwitchToRestore}
                 className="auth-form__link"
+                onClick={() =>
+                  openModal(MODALS.AUTH, {
+                    tab: AUTH_TABS.RESTORE,
+                  })
+                }
               >
-                Забыли пароль?
+                Забули пароль?
               </button>
+
               <button
                 type="button"
-                onClick={onSwitchToRegister}
                 className="auth-form__link"
+                onClick={() =>
+                  openModal(MODALS.AUTH, {
+                    tab: AUTH_TABS.REGISTER,
+                  })
+                }
               >
-                Регистрация
+                Реєстрація
               </button>
             </div>
           </Form>

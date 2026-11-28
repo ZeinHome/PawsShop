@@ -2,6 +2,10 @@
   background-color: var(--color-bg);
   transition: all 0.3s ease;
 
+  @include down($bp-tablet) {
+    margin-bottom: 20px;
+  }
+
   & > .container {
     display: flex;
     justify-content: space-between;
@@ -9,6 +13,10 @@
     padding: 16px 32px;
     background-color: var(--color-bg);
     transition: all 0.3s ease;
+
+    @include down($bp-tablet) {
+      padding: 12px 16px;
+    }
   }
 
   &__logo {
@@ -29,21 +37,30 @@
       color: var(--color-primary-hover);
       font-weight: $fw-extrabold;
     }
+
+    @include down($bp-tablet) {
+      font-size: 24px;
+    }
   }
 
   &__actions {
     display: flex;
     gap: 16px;
+
+    @include down($bp-tablet) {
+      gap: 8px;
+    }
   }
 
   &__action {
     display: flex;
     align-items: center;
     justify-content: center;
+    position: relative;
 
     background-color: var(--color-accent-orange);
     padding: 12px;
-    border-radius: 10px;
+    border-radius: $r-card-desktop;
     transition: all 0.3s ease;
 
     cursor: pointer;
@@ -64,6 +81,57 @@
         fill: var(--color-bg-primary);
       }
     }
+
+    @include down($bp-tablet) {
+      padding: 10px;
+
+      svg {
+        width: 18px;
+        height: 18px;
+      }
+    }
+  }
+
+  &__action--burger button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--color-bg-primary);
+      outline-offset: 3px;
+    }
+  }
+
+  &__action-badge {
+    position: absolute;
+    bottom: -6px;
+    right: -6px;
+
+    min-width: 20px;
+    height: 20px;
+    padding: 0 4px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background-color: var(--color-error, #ef4444);
+    color: white;
+
+    font-size: 11px;
+    font-weight: $fw-bold;
+    line-height: 1;
+
+    border-radius: 50%;
+    border: 2px solid var(--color-bg);
+
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
   }
 
   &__locale {
@@ -74,7 +142,7 @@
     .header__locale-label {
       font-size: 14px;
       color: var(--color-text-primary);
-      font-weight: 700;
+      font-weight: $fw-bold;
     }
   }
 }
@@ -129,5 +197,134 @@
     transform: scale(0.5) rotate(-90deg);
 
     transition: all 0.3s ease;
+  }
+
+  // Показываем луну в светлой теме
+  [data-theme="light"] & .icon:last-child,
+  [data-theme="system"] & .icon:last-child {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+
+  // Показываем солнце в темной теме
+  [data-theme="dark"] & .icon:first-child {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.mobile-menu {
+  position: fixed;
+  top: 0;
+  right: -100%;
+  width: 300px;
+  height: 100vh;
+  background-color: var(--color-bg);
+  box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
+  z-index: 1000;
+  transition: right 0.3s ease;
+  overflow-y: auto;
+
+  @media (max-width: 480px) {
+    width: 80%;
+  }
+
+  &--open {
+    right: 0;
+  }
+
+  &__overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 999;
+    animation: fadeIn 0.3s ease;
+  }
+
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    border-bottom: 1px solid
+      var(--color-border, #e5e7eb);
+  }
+
+  &__title {
+    font-size: 20px;
+    font-weight: $fw-bold;
+    color: var(--color-text-primary);
+  }
+
+  &__close {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 8px;
+    color: var(--color-text-primary);
+    transition: color 0.3s ease;
+
+    &:hover {
+      color: var(--color-primary-hover);
+    }
+
+    svg {
+      width: 24px;
+      height: 24px;
+    }
+  }
+
+  &__nav {
+    padding: 20px 0;
+  }
+
+  &__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  &__item {
+    a {
+      display: block;
+      padding: 16px 20px;
+      font-size: 18px;
+      font-weight: $fw-bold;
+      color: var(--color-text-primary);
+      text-decoration: none;
+      transition: all 0.3s ease;
+
+      &:hover {
+        background-color: var(
+          --color-accent-orange
+        );
+        color: var(--color-bg-primary);
+        padding-left: 30px;
+      }
+    }
+  }
+
+  &__actions {
+    display: flex;
+    gap: 12px;
+    padding: 20px;
+    border-top: 1px solid var(--color-border);
+  }
+
+  &__action {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    font: inherit;
+    cursor: pointer;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }

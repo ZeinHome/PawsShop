@@ -5,6 +5,10 @@
     margin-bottom: 24px;
     color: var(--color-text-secondary);
     text-align: center;
+
+    @include down($bp-tablet) {
+      font-size: 36px;
+    }
   }
 
   &__grid {
@@ -15,18 +19,24 @@
     @include down($bp-tablet) {
       grid-template-columns: 1fr 1fr;
     }
+
+    @media (max-width: 480px) {
+      grid-template-columns: 1fr;
+    }
   }
 
   &__card {
     background: var(--color-bg-light);
     border-radius: 16px;
     padding: 20px;
-
     display: flex;
     flex-direction: column;
     gap: 10px;
-
     transition: all 0.3s ease;
+
+    @media (max-width: 480px) {
+      padding: 16px;
+    }
 
     &:hover {
       transform: translateY(-4px);

@@ -11,16 +11,16 @@
 }
 
 .section-margin {
-  margin-bottom: 60px;
+  margin-bottom: 30px;
   margin-right: auto;
   margin-left: auto;
 
   @include down($bp-desktop) {
-    margin-bottom: 40px;
+    margin-bottom: 20px;
   }
 
   @include down($bp-tablet) {
-    margin-bottom: 20px;
+    margin-bottom: 10px;
   }
 }
 

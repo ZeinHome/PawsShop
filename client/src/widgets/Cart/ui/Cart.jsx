@@ -1,33 +1,42 @@
 "use client";
 
-import { useModals, useCart, useTranslations } from "@shared";
 import { useRouter } from "next/navigation";
+
+import {
+  useModals,
+  useCart,
+  useTranslations,
+  MODALS,
+} from "@shared";
+
 import CartItem from "./CartItem";
 import "./cart.scss";
 
 const Cart = () => {
   const router = useRouter();
+
   const { locale } = useTranslations();
-  const {
-    isModalOpen,
-    setIsModalOpen,
-    registerModalRef,
-  } = useModals();
 
-  const { items, getTotalPrice, getTotalItems } = useCart();
+  const { modal, closeModal, registerModalRef } =
+    useModals();
 
-  if (isModalOpen !== "cart") return null;
+  const { items, getTotalPrice, getTotalItems } =
+    useCart();
+
+  if (modal.type !== MODALS.CART) {
+    return null;
+  }
 
   const handleClose = () => {
-    setIsModalOpen(null);
+    closeModal();
   };
 
   const handleContinueShopping = () => {
-    setIsModalOpen(null);
+    closeModal();
   };
 
   const handleCheckout = () => {
-    setIsModalOpen(null);
+    closeModal();
     router.push(`/${locale}/checkout`);
   };
 
@@ -41,14 +50,17 @@ const Cart = () => {
         className="cart-overlay"
         onClick={handleClose}
       />
+
       <div
         className="cart"
         ref={registerModalRef}
       >
         <div className="cart__header">
           <h2 className="cart__title">
-            Кошик {!isEmpty && `(${totalItems})`}
+            Кошик
+            {!isEmpty && ` (${totalItems})`}
           </h2>
+
           <button
             className="cart__close"
             onClick={handleClose}
@@ -74,10 +86,16 @@ const Cart = () => {
                   <circle cx="12" cy="13" r="3" />
                 </svg>
               </div>
-              <h3 className="cart__empty-title">Ваш кошик порожній</h3>
+
+              <h3 className="cart__empty-title">
+                Ваш кошик порожній
+              </h3>
+
               <p className="cart__empty-text">
-                Додайте товари до кошика, щоб продовжити покупки
+                Додайте товари до кошика, щоб
+                продовжити покупки
               </p>
+
               <button
                 className="cart__continue-shopping"
                 onClick={handleContinueShopping}
@@ -88,7 +106,10 @@ const Cart = () => {
           ) : (
             <div className="cart__items">
               {items.map((item) => (
-                <CartItem key={item.id} item={item} />
+                <CartItem
+                  key={item.id}
+                  item={item}
+                />
               ))}
             </div>
           )}
@@ -98,11 +119,16 @@ const Cart = () => {
           <div className="cart__footer">
             <div className="cart__total">
               <span>Разом:</span>
+
               <span className="cart__total-price">
                 {totalPrice} ₴
               </span>
             </div>
-            <button className="cart__checkout" onClick={handleCheckout}>
+
+            <button
+              className="cart__checkout"
+              onClick={handleCheckout}
+            >
               Оформити замовлення
             </button>
           </div>

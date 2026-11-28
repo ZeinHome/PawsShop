@@ -1,13 +1,13 @@
 "use client";
 
 import { FavoriteIcon } from "@shared/index";
-import { useAuth } from "@shared";
-import React, { useState } from "react";
+import { useAuth, useWishlist } from "@shared";
+import React from "react";
 
-const Favorite = ({ productId, initialIsFavorite = false }) => {
+const Favorite = ({ productId, product }) => {
   const { user } = useAuth();
-  const [isFavorite, setIsFavorite] = useState(initialIsFavorite);
-  const [isLoading, setIsLoading] = useState(false);
+  const { isInWishlist, toggleWishlist } = useWishlist();
+  const isFavorite = isInWishlist(productId);
 
   // Не показываем кнопку для неавторизованных
   if (!user) {
@@ -18,17 +18,10 @@ const Favorite = ({ productId, initialIsFavorite = false }) => {
     e.preventDefault();
     e.stopPropagation();
 
-    if (isLoading) return;
-
-    setIsLoading(true);
     try {
-      // TODO: API call для добавления/удаления из избранного
-      // await wishlistApi.toggle(productId);
-      setIsFavorite(!isFavorite);
+      await toggleWishlist(product);
     } catch (error) {
       console.error('Error toggling favorite:', error);
-    } finally {
-      setIsLoading(false);
     }
   };
 
@@ -36,7 +29,6 @@ const Favorite = ({ productId, initialIsFavorite = false }) => {
     <button
       className={`favorite-icon ${isFavorite ? 'favorite-icon--active' : ''}`}
       onClick={handleToggleFavorite}
-      disabled={isLoading}
       aria-label={isFavorite ? "Удалить из избранного" : "Добавить в избранное"}
     >
       <FavoriteIcon />

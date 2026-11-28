@@ -5,6 +5,10 @@ export { getCatalogConfig } from "./config/catalog/getCatalogConfig";
 export { getFooterConfig } from "./config/footer/getFooterConfig";
 export { getCatalogBreadcrumbs } from "./config/getCatalogBreadcrumbs";
 export { BREAKPOINTS } from "./config/BREAKPOINTS";
+export {
+  MODALS,
+  AUTH_TABS,
+} from "./config/modal/modals";
 
 // Icon
 export { default as SunIcon } from "./icons/SunIcon";
@@ -54,13 +58,27 @@ export {
 } from "./lib/hooks/useModals";
 
 // contexts
-export { CartProvider, useCart } from "./contexts/CartContext";
-export { ToastProvider, useToast } from "./contexts/ToastContext";
-export { AuthProvider, useAuth } from "./contexts/AuthContext";
+export {
+  CartProvider,
+  useCart,
+} from "./contexts/CartContext";
+export {
+  ToastProvider,
+  useToast,
+} from "./contexts/ToastContext";
+export {
+  AuthProvider,
+  useAuth,
+} from "./contexts/AuthContext";
+export {
+  WishlistProvider,
+  useWishlist,
+} from "./contexts/WishlistContext";
 
 // api
 export { productsApi } from "./api/productsApi";
 export { orderApi } from "./api/orderApi";
+export { wishlistApi } from "./api/wishlistApi";
 
 // ui
 

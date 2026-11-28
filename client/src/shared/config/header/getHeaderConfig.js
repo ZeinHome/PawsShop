@@ -15,10 +15,10 @@ export const getHeaderConfig = (t, locale) => {
       label: t("header.contacts"),
       href: `/${locale}/#contacts`,
     },
-    {
-      key: "blog",
-      label: t("header.blog"),
-      href: `/${locale}/blogs`,
-    },
+    // {
+    //   key: "blog",
+    //   label: t("header.blog"),
+    //   href: `/${locale}/blogs`,
+    // },
   ];
 };

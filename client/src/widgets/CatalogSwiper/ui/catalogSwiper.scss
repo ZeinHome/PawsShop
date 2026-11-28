@@ -1,3 +1,8 @@
 .catalog-swiper {
   margin-bottom: 24px;
+  overflow: hidden;
+
+  @include down($bp-tablet) {
+    margin-bottom: 12px;
+  }
 }

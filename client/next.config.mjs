@@ -27,7 +27,10 @@ const nextConfig = {
       @use "shared/styles/variables.scss" as *;
     `,
     quietDeps: true,
-    silenceDeprecations: ['legacy-js-api', 'import'],
+    silenceDeprecations: [
+      "legacy-js-api",
+      "import",
+    ],
   },
   // Пустой turbopack config для совместимости с Next.js 16
   turbopack: {},

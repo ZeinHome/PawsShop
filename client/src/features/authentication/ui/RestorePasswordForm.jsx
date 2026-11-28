@@ -1,43 +1,66 @@
 "use client";
 
-import { Formik, Form, Field, ErrorMessage } from "formik";
-import * as Yup from "yup";
+import {
+  Formik,
+  Form,
+  Field,
+  ErrorMessage,
+} from "formik";
 
-const RestoreSchema = Yup.object().shape({
-  email: Yup.string()
-    .email("Неверный формат email")
-    .required("Email обязателен"),
-});
+import { restoreSchema } from "../lib/restoreSchema";
 
-const RestorePasswordForm = ({ onSwitchToLogin }) => {
-  const handleSubmit = (values, { setSubmitting }) => {
-    console.log("Restore password:", values);
-    // TODO: API call
+import {
+  useModals,
+  MODALS,
+  AUTH_TABS,
+} from "@shared";
+
+const RestorePasswordForm = () => {
+  const { openModal } = useModals();
+
+  const handleSubmit = (
+    values,
+    { setSubmitting },
+  ) => {
+    console.log(values);
+
     setSubmitting(false);
+  };
+
+  const handleBack = () => {
+    openModal(MODALS.AUTH, {
+      tab: AUTH_TABS.LOGIN,
+    });
   };
 
   return (
     <div className="auth-form">
-      <h2 className="auth-form__title">Восстановление пароля</h2>
+      <h2 className="auth-form__title">
+        Відновлення пароля
+      </h2>
+
       <p className="auth-form__description">
-        Введите email, на который зарегистрирован аккаунт
+        Введіть email
       </p>
 
       <Formik
-        initialValues={{ email: "" }}
-        validationSchema={RestoreSchema}
+        initialValues={{
+          email: "",
+        }}
+        validationSchema={restoreSchema}
         onSubmit={handleSubmit}
       >
         {({ isSubmitting }) => (
           <Form className="auth-form__form">
             <div className="auth-form__field">
-              <label htmlFor="email">Email</label>
+              <label>Email</label>
+
               <Field
-                type="email"
                 name="email"
-                id="email"
+                type="email"
                 className="auth-form__input"
               />
+
               <ErrorMessage
                 name="email"
                 component="div"
@@ -46,20 +69,19 @@ const RestorePasswordForm = ({ onSwitchToLogin }) => {
             </div>
 
             <button
-              type="submit"
-              disabled={isSubmitting}
               className="auth-form__submit"
+              disabled={isSubmitting}
             >
-              Отправить
+              Надіслати
             </button>
 
             <div className="auth-form__links">
               <button
                 type="button"
-                onClick={onSwitchToLogin}
                 className="auth-form__link"
+                onClick={handleBack}
               >
-                Вернуться к входу
+                Назад
               </button>
             </div>
           </Form>

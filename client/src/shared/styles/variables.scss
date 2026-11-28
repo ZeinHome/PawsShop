@@ -19,7 +19,8 @@ $container-padding: 15px;
 $container-padding-mobile: 8px;
 /* breakpoints */
 $bp-desktop: 1200px; // desktop
-$bp-tablet: 768px; // tablet
+$bp-tablet: 968px; // tablet
+$bp-mobile: 576px; // mobile
 @mixin down($bp) {
   @media (max-width: $bp) {
     @content;

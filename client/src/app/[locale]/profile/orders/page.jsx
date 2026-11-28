@@ -2,9 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
-import { authApi } from "@shared/api/authApi";
 import { orderApi } from "@shared/api/orderApi";
-import { Loader } from "@shared";
+import { Loader, useAuth } from "@shared";
 import ProfileLayout from "@widgets/ProfileLayout";
 import styles from "./orders.module.scss";
 
@@ -12,19 +11,23 @@ const OrdersPage = () => {
   const router = useRouter();
   const params = useParams();
   const locale = params?.locale || "uk";
+  const { user, loading: authLoading } = useAuth();
 
-  const [user, setUser] = useState(null);
   const [orders, setOrders] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [ordersLoading, setOrdersLoading] = useState(true);
 
   useEffect(() => {
+    if (authLoading) {
+      return;
+    }
+
+    if (!user) {
+      router.push(`/${locale}`);
+      return;
+    }
+
     const fetchData = async () => {
       try {
-        const userResponse = await authApi.getMe();
-        console.log("User response:", userResponse);
-        setUser(userResponse.user);
-
-        // Получаем заказы пользователя
         const ordersResponse = await orderApi.getUserOrders();
         console.log("Orders response:", ordersResponse);
         console.log("Orders array:", ordersResponse.orders);
@@ -33,14 +36,14 @@ const OrdersPage = () => {
         console.error("Error fetching data:", error);
         router.push(`/${locale}`);
       } finally {
-        setLoading(false);
+        setOrdersLoading(false);
       }
     };
 
     fetchData();
-  }, [router, locale]);
+  }, [authLoading, user, router, locale]);
 
-  if (loading) {
+  if (authLoading || (user && ordersLoading)) {
     return <Loader fullScreen />;
   }
 

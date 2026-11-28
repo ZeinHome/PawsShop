@@ -2,15 +2,50 @@
   padding: 50px 0;
   background: var(--color-bg);
 
+  @include down($bp-tablet) {
+    padding: 36px 0;
+  }
+
+  @include down($bp-mobile) {
+    padding: 28px 0;
+  }
+
   &__inner {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-
+    grid-template-columns: repeat(
+      4,
+      minmax(0, 1fr)
+    );
     grid-template-areas:
       "info email work social"
       "account support phone .";
-
     gap: 40px;
+
+    @include down($bp-tablet) {
+      grid-template-columns: repeat(
+        2,
+        minmax(0, 1fr)
+      );
+      grid-template-areas:
+        "info email"
+        "work social"
+        "account support"
+        "phone phone";
+      gap: 24px;
+    }
+
+    @include down($bp-mobile) {
+      grid-template-columns: 1fr;
+      grid-template-areas:
+        "info"
+        "email"
+        "work"
+        "account"
+        "support"
+        "phone"
+        "social";
+      gap: 20px;
+    }
   }
 
   &__group {
@@ -45,7 +80,6 @@
 
   &__social {
     grid-area: social;
-
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -87,30 +121,3 @@
     white-space: pre-line;
   }
 }
-//   @include down($bp-tablet) {
-//     &__inner {
-//       grid-template-columns: 1fr 1fr;
-
-//       grid-template-areas:
-//         "info email"
-//         "work social"
-//         "account support"
-//         "phone phone";
-//     }
-//   }
-
-//   @include down($bp-mobile) {
-//     &__inner {
-//       grid-template-columns: 1fr;
-
-//       grid-template-areas:
-//         "info"
-//         "email"
-//         "work"
-//         "account"
-//         "support"
-//         "phone"
-//         "social";
-//     }
-//   }
-// }

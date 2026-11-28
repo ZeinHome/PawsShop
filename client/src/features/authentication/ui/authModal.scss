@@ -46,6 +46,7 @@
 
 .auth-form {
   &__title {
+    text-align: center;
     font-size: 24px;
     font-weight: 600;
     margin-bottom: 8px;
@@ -109,7 +110,7 @@
 
   &__submit {
     padding: 12px 24px;
-    background: var(--primary);
+    background: green;
     color: white;
     border: none;
     border-radius: 8px;

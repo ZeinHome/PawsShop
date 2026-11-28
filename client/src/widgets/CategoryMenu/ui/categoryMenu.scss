@@ -2,6 +2,10 @@
   display: flex;
   gap: 24px;
 
+  @include down($bp-tablet) {
+    display: none;
+  }
+
   &__item {
     position: relative;
     width: 100%;
@@ -57,6 +61,10 @@
     font-weight: $fw-bold;
     letter-spacing: 0.5px;
     transition: color 0.3s ease;
+
+    @include down($bp-desktop) {
+      font-size: 14px;
+    }
   }
 
   &__icon {

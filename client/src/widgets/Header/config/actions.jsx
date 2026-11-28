@@ -8,7 +8,7 @@ import {
   BasketIcon,
 } from "@shared";
 
-export const getHeaderActions = ({ locale, onSearch, onCart, onWishlist, onAuth, onTheme, onLocale, isAuthenticated }) => {
+export const getHeaderActions = ({ locale, onSearch, onCart, onWishlist, onAuth, onTheme, onLocale, isAuthenticated, cartCount = 0, wishlistCount = 0 }) => {
   const CurrentLocaleIcon = locale === "uk" ? UkFlagIcon : null;
 
   const actions = [
@@ -16,11 +16,13 @@ export const getHeaderActions = ({ locale, onSearch, onCart, onWishlist, onAuth,
       type: "search",
       label: <SearchIcon className="icon" />,
       onClick: onSearch,
+      count: 0,
     },
     {
       type: "basket",
       label: <BasketIcon className="icon" />,
       onClick: onCart,
+      count: cartCount,
     },
   ];
 
@@ -30,6 +32,7 @@ export const getHeaderActions = ({ locale, onSearch, onCart, onWishlist, onAuth,
       type: "wishlist",
       label: <FavoriteIcon className="icon" />,
       onClick: onWishlist,
+      count: wishlistCount,
     });
   }
 
@@ -38,6 +41,7 @@ export const getHeaderActions = ({ locale, onSearch, onCart, onWishlist, onAuth,
       type: "profile",
       label: <UserIcon className="icon" />,
       onClick: onAuth,
+      count: 0,
     },
     {
       type: "theme",
@@ -48,6 +52,7 @@ export const getHeaderActions = ({ locale, onSearch, onCart, onWishlist, onAuth,
         </div>
       ),
       onClick: onTheme,
+      count: 0,
     },
     {
       type: "locale",
@@ -58,6 +63,7 @@ export const getHeaderActions = ({ locale, onSearch, onCart, onWishlist, onAuth,
         </div>
       ),
       onClick: onLocale,
+      count: 0,
     }
   );
 

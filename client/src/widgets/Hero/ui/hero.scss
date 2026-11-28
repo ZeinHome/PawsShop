@@ -4,6 +4,14 @@
   .swiper {
     width: 100%;
     height: 450px;
+
+    @include down($bp-tablet) {
+      height: 360px;
+    }
+
+    @media (max-width: 480px) {
+      height: 280px;
+    }
   }
 
   &__slide {
@@ -31,12 +39,17 @@
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    color: #1f2937;
+    color: var(--color-accent-orange);
 
-    width: 50px !important;
-    height: 50px !important;
+    width: 60px !important;
+    height: 60px !important;
     transition: all 0.3s ease;
     z-index: 10;
+
+    @media (max-width: 480px) {
+      width: 38px !important;
+      height: 38px !important;
+    }
 
     &:hover {
       transform: scale(1.15);
@@ -45,10 +58,18 @@
 
   .swiper-button-prev {
     left: 30px;
+
+    @media (max-width: 480px) {
+      left: 12px;
+    }
   }
 
   .swiper-button-next {
     right: 30px;
+
+    @media (max-width: 480px) {
+      right: 12px;
+    }
   }
 
   .swiper-button-disabled {

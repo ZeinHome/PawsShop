@@ -65,7 +65,7 @@ const ProductItem = ({
       </div>
 
       <DiscountBadge variant={activeVariant} />
-      <Favorite productId={product._id || product.id} />
+      <Favorite productId={product._id || product.id} product={product} />
     </div>
   );
 };

@@ -1,18 +1,28 @@
 "use client";
 
+import { useRef } from "react";
 import Link from "next/link";
+
 import {
   HeaderNav,
   HeaderActions,
+  MobileMenu,
 } from "../index";
+
 import {
+  MODALS,
+  useModals,
   useTranslations,
   getHeaderConfig,
 } from "@shared";
 
 const Header = () => {
   const { t, locale } = useTranslations();
+  const { modal, closeModal } = useModals();
+  const menuTriggerRef = useRef(null);
+
   const config = getHeaderConfig(t, locale);
+
   return (
     <header className="header">
       <div className="container">
@@ -23,7 +33,25 @@ const Header = () => {
         </Link>
 
         <HeaderNav items={config} />
-        <HeaderActions />
+
+        <HeaderActions
+          menuTriggerRef={menuTriggerRef}
+          renderMobileMenu={({
+            isMobile,
+            themeAction,
+            localeAction,
+          }) => (
+            <MobileMenu
+              isOpen={modal.type === MODALS.MOBILE_MENU}
+              isMobile={isMobile}
+              onClose={closeModal}
+              navItems={config}
+              triggerRef={menuTriggerRef}
+              themeAction={themeAction}
+              localeAction={localeAction}
+            />
+          )}
+        />
       </div>
     </header>
   );

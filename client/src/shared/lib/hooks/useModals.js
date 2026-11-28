@@ -8,15 +8,13 @@ import {
   useRef,
 } from "react";
 
-const ModalsContext = createContext();
+const ModalsContext = createContext(null);
 
 export const ModalsProvider = ({ children }) => {
-  const [isModalOpen, setIsModalOpen] =
-    useState(null);
-  const [isProd, setIsProd] = useState(false);
-  const [isProdModalId, setIsProdModalId] =
-    useState(null);
-  const [isTxt, setIsTxt] = useState(false);
+  const [modal, setModal] = useState({
+    type: null,
+    data: null,
+  });
 
   const activeModalRef = useRef(null);
 
@@ -28,12 +26,27 @@ export const ModalsProvider = ({ children }) => {
     activeModalRef.current = null;
   };
 
+  const openModal = (type, data = null) => {
+    setModal({
+      type,
+      data,
+    });
+  };
+
+  const closeModal = () => {
+    setModal({
+      type: null,
+      data: null,
+    });
+  };
+
+  // Блокировка скролла
   useEffect(() => {
     const body = document.body;
     const stickyHeader =
       document.querySelector(".header");
 
-    if (isModalOpen) {
+    if (modal.type) {
       const scrollbarWidth =
         window.innerWidth -
         document.documentElement.clientWidth;
@@ -61,34 +74,39 @@ export const ModalsProvider = ({ children }) => {
         stickyHeader.style.paddingRight = "";
       }
     };
-  }, [isModalOpen]);
+  }, [modal.type]);
 
+  // Закрытие по Esc
   useEffect(() => {
     const onEsc = (e) => {
-      if (e.key === "Escape")
-        setIsModalOpen(null);
+      if (e.key === "Escape") {
+        closeModal();
+      }
     };
 
     document.addEventListener("keydown", onEsc);
-    return () =>
+
+    return () => {
       document.removeEventListener(
         "keydown",
         onEsc,
       );
+    };
   }, []);
 
+  // Закрытие по клику вне окна
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (
-        isModalOpen &&
+        modal.type &&
         activeModalRef.current &&
         !activeModalRef.current.contains(e.target)
       ) {
-        setIsModalOpen(null);
+        closeModal();
       }
     };
 
-    if (isModalOpen) {
+    if (modal.type) {
       document.addEventListener(
         "mousedown",
         handleClickOutside,
@@ -101,22 +119,18 @@ export const ModalsProvider = ({ children }) => {
         handleClickOutside,
       );
     };
-  }, [isModalOpen]);
+  }, [modal.type]);
 
   return (
     <ModalsContext.Provider
       value={{
-        isModalOpen,
-        setIsModalOpen,
-        isProd,
-        setIsProd,
-        isProdModalId,
-        setIsProdModalId,
+        modal,
+        openModal,
+        closeModal,
+        setModal,
         activeModalRef,
         registerModalRef,
         clearModalRef,
-        isTxt,
-        setIsTxt,
       }}
     >
       {children}
@@ -124,5 +138,14 @@ export const ModalsProvider = ({ children }) => {
   );
 };
 
-export const useModals = () =>
-  useContext(ModalsContext);
+export const useModals = () => {
+  const context = useContext(ModalsContext);
+
+  if (!context) {
+    throw new Error(
+      "useModals must be used inside ModalsProvider",
+    );
+  }
+
+  return context;
+};

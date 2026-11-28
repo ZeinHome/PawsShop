@@ -1,44 +1,29 @@
-import "../styles/global.scss";
-import { sofia, poppins } from "../fonts";
-
 import Header from "@widgets/Header";
 import Footer from "@widgets/Footer";
 import { Cart } from "@widgets/Cart";
-import { ModalsProvider, CartProvider, ToastProvider, AuthProvider, PageLoader } from "@shared";
+import { CartProvider, ToastProvider, AuthProvider, PageLoader, WishlistProvider } from "@shared";
 import { AuthModal } from "@features/authentication";
 import { SearchModal } from "@features/search";
 
-export default async function Layout({
-  children,
-  params,
-}) {
-  const { locale = "uk" } = await params;
-
+export default function LocaleLayout({ children }) {
   return (
-    <html
-      lang={locale}
-      className={`${sofia.variable} ${poppins.variable} u-smooth-scroll`}
-    >
-      <body className="u-smooth-scroll layout">
-        <AuthProvider>
-          <ToastProvider>
-            <CartProvider>
-              <ModalsProvider>
-                <PageLoader />
-                <Header />
+    <AuthProvider>
+      <ToastProvider>
+        <WishlistProvider>
+          <CartProvider>
+            <PageLoader />
+            <Header />
 
-                <main>{children}</main>
+            <main>{children}</main>
 
-                <Footer />
+            <Footer />
 
-                <AuthModal />
-                <SearchModal />
-                <Cart />
-              </ModalsProvider>
-            </CartProvider>
-          </ToastProvider>
-        </AuthProvider>
-      </body>
-    </html>
+            <AuthModal />
+            <SearchModal />
+            <Cart />
+          </CartProvider>
+        </WishlistProvider>
+      </ToastProvider>
+    </AuthProvider>
   );
 }
