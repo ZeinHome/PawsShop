@@ -10,6 +10,7 @@ import {
   useModals,
   MODALS,
   AUTH_TABS,
+  useTranslations,
 } from "@shared";
 
 import FloatingField from "./FloatingField";
@@ -23,6 +24,7 @@ const initialValues = {
 };
 
 const RegisterForm = () => {
+  const { t } = useTranslations();
   const [error, setError] = useState("");
   const { register } = useAuthActions();
   const { openModal } = useModals();
@@ -48,12 +50,11 @@ const RegisterForm = () => {
         id="auth-title"
         className="auth-form__title"
       >
-        Реєстрація
+        {t("auth.register.title")}
       </h2>
 
       <p className="auth-form__description">
-        Створіть акаунт, щоб бачити історію
-        замовлень
+        {t("auth.register.description")}
       </p>
 
       {error && (
@@ -77,14 +78,14 @@ const RegisterForm = () => {
           >
             <FloatingField
               name="firstName"
-              label="Ім'я"
+              label={t("auth.fields.firstName")}
               autoComplete="given-name"
             />
 
             <FloatingField
               name="email"
               type="email"
-              label="Email"
+              label={t("auth.fields.email")}
               autoComplete="email"
               inputMode="email"
             />
@@ -92,26 +93,30 @@ const RegisterForm = () => {
             <FloatingField
               name="password"
               type="password"
-              label="Пароль"
+              label={t("auth.fields.password")}
               autoComplete="new-password"
             />
 
             <FloatingField
               name="confirmPassword"
               type="password"
-              label="Повторіть пароль"
+              label={t(
+                "auth.fields.confirmPassword",
+              )}
               autoComplete="new-password"
             />
 
             <AuthSubmitButton
               isSubmitting={isSubmitting}
-              loadingText="Створення..."
+              loadingText={t(
+                "auth.register.submitting",
+              )}
             >
-              Зареєструватися
+              {t("auth.register.submit")}
             </AuthSubmitButton>
 
             <p className="auth-form__switch">
-              Уже є акаунт?{" "}
+              {t("auth.register.haveAccount")}{" "}
               <button
                 type="button"
                 className="auth-form__link"
@@ -121,7 +126,7 @@ const RegisterForm = () => {
                   })
                 }
               >
-                Увійти
+                {t("auth.register.login")}
               </button>
             </p>
           </Form>

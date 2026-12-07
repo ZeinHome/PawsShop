@@ -3,23 +3,25 @@ import * as Yup from "yup";
 export const registerSchema = Yup.object({
   firstName: Yup.string()
     .trim()
-    .min(2, "Мінімум 2 символи")
-    .max(40, "Максимум 40 символів")
-    .required("Ім'я обов'язкове"),
+    .min(2, "auth.validation.firstNameMin")
+    .max(40, "auth.validation.firstNameMax")
+    .required(
+      "auth.validation.firstNameRequired",
+    ),
 
   email: Yup.string()
-    .email("Невірний формат email")
-    .required("Email обов'язковий"),
+    .email("auth.validation.emailInvalid")
+    .required("auth.validation.emailRequired"),
 
   password: Yup.string()
-    .min(6, "Мінімум 6 символів")
-    .max(64, "Максимум 64 символи")
-    .required("Пароль обов'язковий"),
+    .min(6, "auth.validation.passwordMin")
+    .max(64, "auth.validation.passwordMax")
+    .required("auth.validation.passwordRequired"),
 
   confirmPassword: Yup.string()
     .oneOf(
       [Yup.ref("password")],
-      "Паролі не співпадають",
+      "auth.validation.passwordsMismatch",
     )
-    .required("Підтвердіть пароль"),
+    .required("auth.validation.confirmRequired"),
 });

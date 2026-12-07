@@ -283,7 +283,7 @@ const CategoryMenu = ({
       )}
 
       <ul
-        className="category-grid "
+        className="category-grid"
         aria-busy={isLoading}
       >
         {isLoading &&
@@ -304,10 +304,6 @@ const CategoryMenu = ({
           <li
             key={item.key}
             className="category-grid__item"
-            onMouseEnter={() =>
-              setActive(item.key)
-            }
-            onMouseLeave={() => setActive(null)}
           >
             <Link
               href={getHref(item)}
@@ -321,27 +317,6 @@ const CategoryMenu = ({
                 {item.label?.[locale]}
               </span>
             </Link>
-
-            {item.children.length > 0 && (
-              <ul
-                className={`category-grid__dropdown ${
-                  active === item.key
-                    ? "is-open"
-                    : ""
-                }`}
-              >
-                {item.children.map((child) => (
-                  <li key={child.key}>
-                    <Link
-                      href={`/${locale}/categories?category=${item.key}&subcategory=${child.key}`}
-                      className="category-grid__subitem"
-                    >
-                      {child.label?.[locale]}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
           </li>
         ))}
       </ul>

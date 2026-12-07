@@ -45,6 +45,49 @@ $error-ring: color-mix(
   }
 }
 
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.modal-content {
+  position: relative;
+  width: 90%;
+  max-width: 500px;
+  max-height: 90vh;
+  padding: 32px;
+  overflow-y: auto;
+  border-radius: $r-desktop;
+  background: var(--color-bg);
+}
+
+.modal-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-text-primary);
+  font-size: 32px;
+  line-height: 1;
+  cursor: pointer;
+
+  &:hover {
+    opacity: 0.7;
+  }
+}
+
 .auth-modal-overlay {
   background: rgba(8, 12, 24, 0.6);
   backdrop-filter: blur(6px);

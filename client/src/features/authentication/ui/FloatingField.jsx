@@ -3,6 +3,8 @@
 import { useId, useState } from "react";
 import { useField } from "formik";
 
+import { useTranslations } from "@shared";
+
 const EyeIcon = () => (
   <svg
     viewBox="0 0 24 24"
@@ -39,6 +41,7 @@ const FloatingField = ({
   type = "text",
   ...inputProps
 }) => {
+  const { t } = useTranslations();
   const [field, meta] = useField(inputProps.name);
   const [
     isPasswordVisible,
@@ -97,8 +100,8 @@ const FloatingField = ({
             }
             aria-label={
               isPasswordVisible
-                ? "Сховати пароль"
-                : "Показати пароль"
+                ? t("auth.fields.hidePassword")
+                : t("auth.fields.showPassword")
             }
             aria-pressed={isPasswordVisible}
           >
@@ -117,7 +120,7 @@ const FloatingField = ({
           className="floating-field__error"
           role="alert"
         >
-          {meta.error}
+          {t(meta.error)}
         </p>
       )}
     </div>

@@ -2,10 +2,10 @@ import * as Yup from "yup";
 
 export const loginSchema = Yup.object({
   email: Yup.string()
-    .email("Невірний формат email")
-    .required("Email обов'язковий"),
+    .email("auth.validation.emailInvalid")
+    .required("auth.validation.emailRequired"),
 
   password: Yup.string()
-    .min(6, "Мінімум 6 символів")
-    .required("Пароль обов'язковий"),
+    .min(6, "auth.validation.passwordMin")
+    .required("auth.validation.passwordRequired"),
 });

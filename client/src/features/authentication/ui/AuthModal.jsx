@@ -5,6 +5,7 @@ import {
   MODALS,
   AUTH_TABS,
   IconPaw,
+  useTranslations,
 } from "@shared";
 
 import LoginForm from "./LoginForm";
@@ -14,6 +15,7 @@ import RestorePasswordForm from "./RestorePasswordForm";
 const AuthModal = () => {
   const { modal, closeModal, registerModalRef } =
     useModals();
+  const { t } = useTranslations();
 
   if (modal.type !== MODALS.AUTH) {
     return null;
@@ -34,7 +36,7 @@ const AuthModal = () => {
         <button
           className="modal-close"
           onClick={closeModal}
-          aria-label="Закрити"
+          aria-label={t("auth.close")}
         >
           ×
         </button>

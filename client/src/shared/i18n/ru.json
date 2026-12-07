@@ -175,5 +175,80 @@
     "18": "Комплекс витаминов для здоровья собак",
     "19": "Спрей для нейтрализации неприятных запахов",
     "20": "Точный термометр для контроля температуры"
+  },
+  "auth": {
+    "close": "Закрыть",
+    "login": {
+      "title": "Вход",
+      "description": "Рады видеть вас снова",
+      "submit": "Войти",
+      "submitting": "Вход...",
+      "forgot": "Забыли пароль?",
+      "noAccount": "Нет аккаунта?",
+      "register": "Зарегистрироваться"
+    },
+    "register": {
+      "title": "Регистрация",
+      "description": "Создайте аккаунт, чтобы видеть историю заказов",
+      "submit": "Зарегистрироваться",
+      "submitting": "Создание...",
+      "haveAccount": "Уже есть аккаунт?",
+      "login": "Войти"
+    },
+    "restore": {
+      "title": "Восстановление пароля",
+      "description": "Отправим ссылку для восстановления на вашу почту",
+      "submit": "Отправить",
+      "submitting": "Отправка...",
+      "back": "← Назад ко входу"
+    },
+    "fields": {
+      "email": "Email",
+      "password": "Пароль",
+      "confirmPassword": "Повторите пароль",
+      "firstName": "Имя",
+      "showPassword": "Показать пароль",
+      "hidePassword": "Скрыть пароль"
+    },
+    "validation": {
+      "emailInvalid": "Неверный формат email",
+      "emailRequired": "Email обязателен",
+      "passwordRequired": "Пароль обязателен",
+      "passwordMin": "Минимум 6 символов",
+      "passwordMax": "Максимум 64 символа",
+      "firstNameRequired": "Имя обязательно",
+      "firstNameMin": "Минимум 2 символа",
+      "firstNameMax": "Максимум 40 символов",
+      "confirmRequired": "Подтвердите пароль",
+      "passwordsMismatch": "Пароли не совпадают"
+    },
+    "messages": {
+      "registerSuccess": "Аккаунт успешно создан",
+      "logoutSuccess": "Вы вышли из аккаунта",
+      "genericError": "Произошла ошибка"
+    },
+    "product": {
+      "code": "Код",
+      "characteristics": "Характеристики",
+      "photoAlt": "{title} — фото {n}",
+      "thumbAlt": "{title} — миниатюра {n}",
+      "characteristicLabels": {
+        "manufacturer": "Производитель",
+        "brand": "Бренд",
+        "mainFlavor": "Основной вкус",
+        "mainIngredients": "Основные ингредиенты",
+        "composition": "Состав",
+        "vitamins": "Витамины и добавки",
+        "feedingRecommendations": "Рекомендации по кормлению",
+        "country": "Страна производства",
+        "animal": "Животное",
+        "breedSize": "Размер породы",
+        "ageCategory": "Возраст животного",
+        "feedType": "Вид корма",
+        "feedClass": "Класс корма",
+        "packaging": "Форма выпуска",
+        "shelfLife": "Срок годности"
+      }
+    }
   }
 }

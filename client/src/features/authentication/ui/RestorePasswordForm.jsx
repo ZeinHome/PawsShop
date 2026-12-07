@@ -8,6 +8,7 @@ import {
   useModals,
   MODALS,
   AUTH_TABS,
+  useTranslations,
 } from "@shared";
 
 import FloatingField from "./FloatingField";
@@ -18,6 +19,7 @@ const initialValues = {
 };
 
 const RestorePasswordForm = () => {
+  const { t } = useTranslations();
   const { openModal } = useModals();
 
   const handleSubmit = (
@@ -41,12 +43,11 @@ const RestorePasswordForm = () => {
         id="auth-title"
         className="auth-form__title"
       >
-        Відновлення пароля
+        {t("auth.restore.title")}
       </h2>
 
       <p className="auth-form__description">
-        Надішлемо посилання для відновлення на
-        вашу пошту
+        {t("auth.restore.description")}
       </p>
 
       <Formik
@@ -62,16 +63,18 @@ const RestorePasswordForm = () => {
             <FloatingField
               name="email"
               type="email"
-              label="Email"
+              label={t("auth.fields.email")}
               autoComplete="email"
               inputMode="email"
             />
 
             <AuthSubmitButton
               isSubmitting={isSubmitting}
-              loadingText="Надсилання..."
+              loadingText={t(
+                "auth.restore.submitting",
+              )}
             >
-              Надіслати
+              {t("auth.restore.submit")}
             </AuthSubmitButton>
 
             <p className="auth-form__switch">
@@ -80,7 +83,7 @@ const RestorePasswordForm = () => {
                 className="auth-form__link"
                 onClick={handleBack}
               >
-                ← Назад до входу
+                {t("auth.restore.back")}
               </button>
             </p>
           </Form>

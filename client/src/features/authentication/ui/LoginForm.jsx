@@ -10,6 +10,7 @@ import {
   useModals,
   MODALS,
   AUTH_TABS,
+  useTranslations,
 } from "@shared";
 
 import FloatingField from "./FloatingField";
@@ -21,6 +22,7 @@ const initialValues = {
 };
 
 const LoginForm = () => {
+  const { t } = useTranslations();
   const [error, setError] = useState("");
   const { login } = useAuthActions();
   const { openModal, closeModal } = useModals();
@@ -51,11 +53,11 @@ const LoginForm = () => {
         id="auth-title"
         className="auth-form__title"
       >
-        Вхід
+        {t("auth.login.title")}
       </h2>
 
       <p className="auth-form__description">
-        Раді бачити вас знову
+        {t("auth.login.description")}
       </p>
 
       {error && (
@@ -80,7 +82,7 @@ const LoginForm = () => {
             <FloatingField
               name="email"
               type="email"
-              label="Email"
+              label={t("auth.fields.email")}
               autoComplete="email"
               inputMode="email"
             />
@@ -88,7 +90,7 @@ const LoginForm = () => {
             <FloatingField
               name="password"
               type="password"
-              label="Пароль"
+              label={t("auth.fields.password")}
               autoComplete="current-password"
             />
 
@@ -99,18 +101,20 @@ const LoginForm = () => {
                 openTab(AUTH_TABS.RESTORE)
               }
             >
-              Забули пароль?
+              {t("auth.login.forgot")}
             </button>
 
             <AuthSubmitButton
               isSubmitting={isSubmitting}
-              loadingText="Вхід..."
+              loadingText={t(
+                "auth.login.submitting",
+              )}
             >
-              Увійти
+              {t("auth.login.submit")}
             </AuthSubmitButton>
 
             <p className="auth-form__switch">
-              Немає акаунта?{" "}
+              {t("auth.login.noAccount")}{" "}
               <button
                 type="button"
                 className="auth-form__link"
@@ -118,7 +122,7 @@ const LoginForm = () => {
                   openTab(AUTH_TABS.REGISTER)
                 }
               >
-                Зареєструватися
+                {t("auth.login.register")}
               </button>
             </p>
           </Form>

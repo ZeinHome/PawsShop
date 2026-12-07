@@ -177,5 +177,80 @@
     "18": "Комплекс вітамінів для здоров'я собак",
     "19": "Спрей для нейтралізації неприємних запахів",
     "20": "Точний термометр для контролю температури"
+  },
+  "auth": {
+    "close": "Закрити",
+    "login": {
+      "title": "Вхід",
+      "description": "Раді бачити вас знову",
+      "submit": "Увійти",
+      "submitting": "Вхід...",
+      "forgot": "Забули пароль?",
+      "noAccount": "Немає акаунта?",
+      "register": "Зареєструватися"
+    },
+    "register": {
+      "title": "Реєстрація",
+      "description": "Створіть акаунт, щоб бачити історію замовлень",
+      "submit": "Зареєструватися",
+      "submitting": "Створення...",
+      "haveAccount": "Уже є акаунт?",
+      "login": "Увійти"
+    },
+    "restore": {
+      "title": "Відновлення пароля",
+      "description": "Надішлемо посилання для відновлення на вашу пошту",
+      "submit": "Надіслати",
+      "submitting": "Надсилання...",
+      "back": "← Назад до входу"
+    },
+    "fields": {
+      "email": "Email",
+      "password": "Пароль",
+      "confirmPassword": "Повторіть пароль",
+      "firstName": "Ім'я",
+      "showPassword": "Показати пароль",
+      "hidePassword": "Сховати пароль"
+    },
+    "validation": {
+      "emailInvalid": "Невірний формат email",
+      "emailRequired": "Email обов'язковий",
+      "passwordRequired": "Пароль обов'язковий",
+      "passwordMin": "Мінімум 6 символів",
+      "passwordMax": "Максимум 64 символи",
+      "firstNameRequired": "Ім'я обов'язкове",
+      "firstNameMin": "Мінімум 2 символи",
+      "firstNameMax": "Максимум 40 символів",
+      "confirmRequired": "Підтвердіть пароль",
+      "passwordsMismatch": "Паролі не співпадають"
+    },
+    "messages": {
+      "registerSuccess": "Акаунт успішно створено",
+      "logoutSuccess": "Ви вийшли з акаунта",
+      "genericError": "Сталася помилка"
+    },
+    "product": {
+      "code": "Код",
+      "characteristics": "Характеристики",
+      "photoAlt": "{title} — фото {n}",
+      "thumbAlt": "{title} — мініатюра {n}",
+      "characteristicLabels": {
+        "manufacturer": "Виробник",
+        "brand": "Бренд",
+        "mainFlavor": "Основний смак",
+        "mainIngredients": "Основні інгредієнти",
+        "composition": "Склад",
+        "vitamins": "Вітаміни та добавки",
+        "feedingRecommendations": "Рекомендації щодо годування",
+        "country": "Країна виробництва",
+        "animal": "Тварина",
+        "breedSize": "Розмір породи",
+        "ageCategory": "Вік тварини",
+        "feedType": "Вид корму",
+        "feedClass": "Клас корму",
+        "packaging": "Форма випуску",
+        "shelfLife": "Термін придатності"
+      }
+    }
   }
 }
