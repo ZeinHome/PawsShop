@@ -9,6 +9,55 @@ const api = axios.create({
   },
 });
 
+let adminRefreshPromise;
+
+function refreshAdminSession() {
+  if (!adminRefreshPromise) {
+    adminRefreshPromise = api
+      .post('admin/auth/refresh', null, {
+        withCredentials: true,
+      })
+      .finally(() => {
+        adminRefreshPromise = undefined;
+      });
+  }
+
+  return adminRefreshPromise;
+}
+
+export async function loginAdmin(credentials) {
+  const response = await api.post('admin/auth/login', credentials, {
+    withCredentials: true,
+  });
+  return response.data;
+}
+
+export async function getAdminSession() {
+  try {
+    const response = await api.get('admin/auth/me', {
+      withCredentials: true,
+    });
+    return response.data;
+  } catch (error) {
+    if (error.response?.status !== 401) {
+      throw error;
+    }
+  }
+
+  await refreshAdminSession();
+  const response = await api.get('admin/auth/me', {
+    withCredentials: true,
+  });
+  return response.data;
+}
+
+export async function logoutAdmin() {
+  const response = await api.post('admin/auth/logout', null, {
+    withCredentials: true,
+  });
+  return response.data;
+}
+
 export async function getProducts() {
   try {
     const response = await api.get('products');
@@ -31,7 +80,9 @@ export async function getProduct(id) {
 
 export async function createProduct(data) {
   try {
-    const response = await api.post('products', data);
+    const response = await api.post('admin/products', data, {
+      withCredentials: true,
+    });
     return response.data;
   } catch (error) {
     console.error('Error creating product:', error);
@@ -41,7 +92,9 @@ export async function createProduct(data) {
 
 export async function updateProduct(id, data) {
   try {
-    const response = await api.put(`products/${id}`, data);
+    const response = await api.put(`admin/products/${id}`, data, {
+      withCredentials: true,
+    });
     return response.data;
   } catch (error) {
     console.error('Error updating product:', error);
@@ -51,7 +104,9 @@ export async function updateProduct(id, data) {
 
 export async function deleteProduct(id) {
   try {
-    const response = await api.delete(`products/${id}`);
+    const response = await api.delete(`admin/products/${id}`, {
+      withCredentials: true,
+    });
     return response.data;
   } catch (error) {
     console.error('Error deleting product:', error);
@@ -82,7 +137,9 @@ export async function getCategoryBySlug(slug) {
 
 export async function createCategory(data) {
   try {
-    const response = await api.post('categories', data);
+    const response = await api.post('admin/categories', data, {
+      withCredentials: true,
+    });
     return response.data;
   } catch (error) {
     console.error('Error creating category:', error);
@@ -92,7 +149,9 @@ export async function createCategory(data) {
 
 export async function updateCategory(slug, data) {
   try {
-    const response = await api.put(`categories/${slug}`, data);
+    const response = await api.put(`admin/categories/${slug}`, data, {
+      withCredentials: true,
+    });
     return response.data;
   } catch (error) {
     console.error('Error updating category:', error);
@@ -102,7 +161,9 @@ export async function updateCategory(slug, data) {
 
 export async function deleteCategory(slug) {
   try {
-    const response = await api.delete(`categories/${slug}`);
+    const response = await api.delete(`admin/categories/${slug}`, {
+      withCredentials: true,
+    });
     return response.data;
   } catch (error) {
     console.error('Error deleting category:', error);

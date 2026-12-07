@@ -1,13 +1,7 @@
 "use client";
 
-import {
-  Formik,
-  Form,
-  Field,
-  ErrorMessage,
-} from "formik";
-
 import { useState } from "react";
+import { Formik, Form } from "formik";
 
 import { useAuthActions } from "../hooks/useAuthActions";
 import { loginSchema } from "../lib/loginSchema";
@@ -18,12 +12,21 @@ import {
   AUTH_TABS,
 } from "@shared";
 
+import FloatingField from "./FloatingField";
+import AuthSubmitButton from "./AuthSubmitButton";
+
+const initialValues = {
+  email: "",
+  password: "",
+};
+
 const LoginForm = () => {
   const [error, setError] = useState("");
-
   const { login } = useAuthActions();
-
   const { openModal, closeModal } = useModals();
+
+  const openTab = (tab) =>
+    openModal(MODALS.AUTH, { tab });
 
   const handleSubmit = async (
     values,
@@ -33,10 +36,10 @@ const LoginForm = () => {
 
     const result = await login(values);
 
-    if (!result.success) {
-      setError(result.message);
-    } else {
+    if (result.success) {
       closeModal();
+    } else {
+      setError(result.message);
     }
 
     setSubmitting(false);
@@ -44,91 +47,80 @@ const LoginForm = () => {
 
   return (
     <div className="auth-form">
-      <h2 className="auth-form__title">Вхід</h2>
+      <h2
+        id="auth-title"
+        className="auth-form__title"
+      >
+        Вхід
+      </h2>
+
+      <p className="auth-form__description">
+        Раді бачити вас знову
+      </p>
 
       {error && (
-        <div className="auth-form__error-message">
+        <div
+          className="auth-form__error-message"
+          role="alert"
+        >
           {error}
         </div>
       )}
 
       <Formik
-        initialValues={{
-          email: "",
-          password: "",
-        }}
+        initialValues={initialValues}
         validationSchema={loginSchema}
         onSubmit={handleSubmit}
       >
         {({ isSubmitting }) => (
-          <Form className="auth-form__form">
-            <div className="auth-form__field">
-              <label>Email</label>
+          <Form
+            className="auth-form__form"
+            noValidate
+          >
+            <FloatingField
+              name="email"
+              type="email"
+              label="Email"
+              autoComplete="email"
+              inputMode="email"
+            />
 
-              <Field
-                name="email"
-                type="email"
-                className="auth-form__input"
-              />
-
-              <ErrorMessage
-                name="email"
-                component="div"
-                className="auth-form__error"
-              />
-            </div>
-
-            <div className="auth-form__field">
-              <label>Пароль</label>
-
-              <Field
-                name="password"
-                type="password"
-                className="auth-form__input"
-              />
-
-              <ErrorMessage
-                name="password"
-                component="div"
-                className="auth-form__error"
-              />
-            </div>
+            <FloatingField
+              name="password"
+              type="password"
+              label="Пароль"
+              autoComplete="current-password"
+            />
 
             <button
-              type="submit"
-              disabled={isSubmitting}
-              className="auth-form__submit"
+              type="button"
+              className="auth-form__link auth-form__forgot"
+              onClick={() =>
+                openTab(AUTH_TABS.RESTORE)
+              }
             >
-              {isSubmitting
-                ? "Вхід..."
-                : "Увійти"}
+              Забули пароль?
             </button>
 
-            <div className="auth-form__links">
-              <button
-                type="button"
-                className="auth-form__link"
-                onClick={() =>
-                  openModal(MODALS.AUTH, {
-                    tab: AUTH_TABS.RESTORE,
-                  })
-                }
-              >
-                Забули пароль?
-              </button>
+            <AuthSubmitButton
+              isSubmitting={isSubmitting}
+              loadingText="Вхід..."
+            >
+              Увійти
+            </AuthSubmitButton>
 
+            <p className="auth-form__switch">
+              Немає акаунта?{" "}
               <button
                 type="button"
                 className="auth-form__link"
                 onClick={() =>
-                  openModal(MODALS.AUTH, {
-                    tab: AUTH_TABS.REGISTER,
-                  })
+                  openTab(AUTH_TABS.REGISTER)
                 }
               >
-                Реєстрація
+                Зареєструватися
               </button>
-            </div>
+            </p>
           </Form>
         )}
       </Formik>

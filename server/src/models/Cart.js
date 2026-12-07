@@ -35,10 +35,7 @@ const CartItemSchema = new mongoose.Schema({
     required: true,
     min: 1,
   },
-  stock: {
-    type: Number,
-    required: true,
-  },
+  stock: Number, // Legacy snapshot; not used for availability or quantity limits.
   category: {
     type: String,
   },
@@ -57,6 +54,20 @@ const CartSchema = new mongoose.Schema(
       unique: true,
     },
     items: [CartItemSchema],
+    syncRevision: {
+      type: Number,
+      default: 0,
+    },
+    syncOperations: [{
+      key: {
+        type: String,
+        required: true,
+      },
+      payloadHash: {
+        type: String,
+        required: true,
+      },
+    }],
   },
   {
     timestamps: true,

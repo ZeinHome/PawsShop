@@ -1,21 +1,15 @@
 'use client';
 
-import { useRouter, usePathname } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 
 export default function Header() {
-  const router = useRouter();
   const pathname = usePathname();
 
   // Не показываем header на странице логина
   if (pathname === '/login') {
     return null;
   }
-
-  const handleLogout = () => {
-    localStorage.removeItem('adminAuth');
-    router.push('/login');
-  };
 
   const isActive = (path) => {
     return pathname.startsWith(path);
@@ -58,12 +52,6 @@ export default function Header() {
             <span className="text-sm text-gray-600">
               Администратор
             </span>
-            <button
-              onClick={handleLogout}
-              className="px-4 py-2 text-sm text-red-600 hover:text-red-800 hover:bg-red-50 rounded-lg transition-colors"
-            >
-              Выйти
-            </button>
           </div>
         </div>
       </div>

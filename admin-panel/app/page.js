@@ -18,7 +18,13 @@ export default function Home() {
 
   const fetchStats = async () => {
     try {
-      const response = await fetch("/api/stats");
+      const response = await fetch("/api/admin/stats", {
+        credentials: "include",
+      });
+      if (!response.ok) {
+        throw new Error(`Failed to fetch stats (${response.status})`);
+      }
+
       const data = await response.json();
       setStats(data);
     } catch (error) {
@@ -30,7 +36,13 @@ export default function Home() {
 
   const fetchMonthlyStats = async () => {
     try {
-      const response = await fetch("/api/stats/monthly");
+      const response = await fetch("/api/admin/stats/monthly", {
+        credentials: "include",
+      });
+      if (!response.ok) {
+        throw new Error(`Failed to fetch monthly stats (${response.status})`);
+      }
+
       const data = await response.json();
       setMonthlyStats(data);
     } catch (error) {
@@ -40,7 +52,13 @@ export default function Home() {
 
   const fetchCategoryStats = async () => {
     try {
-      const response = await fetch("/api/stats/categories");
+      const response = await fetch("/api/admin/stats/categories", {
+        credentials: "include",
+      });
+      if (!response.ok) {
+        throw new Error(`Failed to fetch category stats (${response.status})`);
+      }
+
       const data = await response.json();
       setCategoryStats(data);
     } catch (error) {

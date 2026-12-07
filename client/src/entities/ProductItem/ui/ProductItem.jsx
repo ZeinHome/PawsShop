@@ -21,7 +21,11 @@ const ProductItem = ({
   const { slug, title, images, variants } =
     product;
   const [activeVariant, setActiveVariant] =
-    useState(variants?.[0] || null);
+    useState(
+      variants?.find((variant) => variant.availability === "in_stock")
+        || variants?.[0]
+        || null,
+    );
   const locale = useLocale();
 
   const productUrl = `/${locale}/product/${slug}`;

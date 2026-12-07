@@ -34,7 +34,11 @@ const ProductDetailView = ({
     characteristics,
   } = product;
   const [activeVariant, setActiveVariant] =
-    useState(variants?.[0] || null);
+    useState(
+      variants?.find((variant) => variant.availability === "in_stock")
+        || variants?.[0]
+        || null,
+    );
   const [quantity, setQuantity] = useState(1);
   const [thumbsSwiper, setThumbsSwiper] =
     useState(null);
@@ -179,7 +183,7 @@ const ProductDetailView = ({
           <ProductCounter
             initialValue={quantity}
             onChange={setQuantity}
-            isAvailable={activeVariant?.stock > 0}
+            isAvailable={activeVariant?.availability === "in_stock"}
           />
           <AddToCartButton
             product={product}

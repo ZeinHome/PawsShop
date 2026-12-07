@@ -3,7 +3,13 @@
 import { useState } from "react";
 import "./ProductCounter.scss";
 
-const ProductCounter = ({ initialValue = 1, min = 1, max = 99, onChange, isAvailable = true }) => {
+const ProductCounter = ({
+  initialValue = 1,
+  min = 1,
+  max = Number.MAX_SAFE_INTEGER,
+  onChange,
+  isAvailable = true,
+}) => {
   const [count, setCount] = useState(initialValue);
 
   const handleIncrement = () => {

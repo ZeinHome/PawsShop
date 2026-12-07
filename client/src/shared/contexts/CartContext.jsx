@@ -1,255 +1,620 @@
 "use client";
 
-import { createContext, useContext, useState, useEffect } from "react";
+import {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useLayoutEffect,
+  useCallback,
+  useRef,
+} from "react";
 import { cartApiService } from "@shared/api/cartApi";
+import {
+  GUEST_CART_STORAGE_KEY,
+  assertCartMutationAllowed,
+  isCurrentCartOwner,
+  readAnonymousGuestCart,
+  readCartSnapshotForUser,
+  readPendingCartSync,
+  restorePendingCart,
+  retryPendingCartSync,
+  runSingleFlight,
+  syncPersistedGuestCart,
+  writeGuestCart,
+  mergeCartItems,
+} from "@shared/lib/cartSession";
+import { getCartTotalPrice, getValidPriceDetails } from "@shared/lib/cartPricing";
+import { useAuth } from "./AuthContext";
+import { useToast } from "./ToastContext";
 
 const CartContext = createContext(undefined);
+
+const getSkuKey = (productId, sku) => {
+  const normalizedSku = typeof sku === "string" ? sku.trim() : "";
+  if (productId == null || !normalizedSku) return null;
+
+  return JSON.stringify([String(productId), normalizedSku]);
+};
+
+const getVariantId = (productId, sku) => {
+  const normalizedSku = typeof sku === "string" ? sku.trim() : "";
+  if (productId == null || !normalizedSku) return null;
+
+  return `${String(productId)}-${normalizedSku}`;
+};
+
+const getItemSkuKey = (item) => getSkuKey(item?.productId, item?.variant?.sku);
+
+const getItemVariantId = (item) => (
+  getVariantId(item?.productId, item?.variant?.sku)
+  || item?.variantId
+  || item?.id
+  || null
+);
+
+const getCheckoutCartSignature = (cartItems) => JSON.stringify(
+  cartItems.map((item) => ({
+    productId: String(item?.productId || item?._id || item?.id || "").toLowerCase(),
+    sku: typeof item?.variant?.sku === "string" ? item.variant.sku.trim() : "",
+    quantity: item?.quantity ?? null,
+  })).sort((left, right) => {
+    const leftValue = JSON.stringify(left);
+    const rightValue = JSON.stringify(right);
+    return leftValue < rightValue ? -1 : leftValue > rightValue ? 1 : 0;
+  }),
+);
+
+const mergeCartItem = (items, incomingItem) => {
+  const itemKey = getItemSkuKey(incomingItem);
+  const variantId = getItemVariantId(incomingItem);
+  const existingItemIndex = itemKey
+    ? items.findIndex((item) => getItemSkuKey(item) === itemKey)
+    : -1;
+
+  if (existingItemIndex === -1) {
+    items.push({
+      ...incomingItem,
+      ...(variantId ? { id: variantId, variantId } : {}),
+    });
+    return true;
+  }
+
+  const existingItem = items[existingItemIndex];
+  const quantity = existingItem.quantity + incomingItem.quantity;
+  if (!Number.isSafeInteger(quantity)) return false;
+
+  items[existingItemIndex] = {
+    ...existingItem,
+    id: variantId,
+    variantId,
+    quantity,
+  };
+  return true;
+};
 
 export const CartProvider = ({ children }) => {
   const [items, setItems] = useState([]);
   const [isLoaded, setIsLoaded] = useState(false);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [ownerId, setOwnerId] = useState(null);
+  const { user, status: authStatus, loading: authLoading } = useAuth();
+  const { showError } = useToast();
+  const userId = user?._id || user?.id || null;
+  const currentUserIdRef = useRef(null);
+  const itemsRef = useRef(items);
+  const syncPromisesRef = useRef(new Map());
+  const activeOwnerId = authStatus === "authenticated" && userId
+    ? String(userId)
+    : authStatus === "anonymous"
+      ? "guest"
+      : null;
+  const visibleItems = ownerId === activeOwnerId ? items : [];
 
-  // Проверка авторизации (проверяем наличие cookie)
-  const checkAuth = () => {
-    // Простая проверка - если есть accessToken cookie, считаем авторизованным
-    // В production лучше использовать отдельный API endpoint
-    return document.cookie.includes('accessToken');
-  };
+  useLayoutEffect(() => {
+    currentUserIdRef.current = authStatus === "authenticated" && userId
+      ? String(userId)
+      : null;
+  }, [authStatus, userId]);
 
-  // Загрузка корзины при монтировании
-  useEffect(() => {
-    const loadCart = async () => {
-      const isAuth = checkAuth();
-      setIsAuthenticated(isAuth);
+  useLayoutEffect(() => {
+    itemsRef.current = items;
+  }, [items]);
 
-      if (isAuth) {
-        // Авторизован - загружаем с сервера
-        try {
-          const serverCart = await cartApiService.getCart();
-          setItems(serverCart);
-        } catch (error) {
-          console.error("Error loading cart from server:", error);
-          // Если ошибка - загружаем из localStorage
-          const savedCart = localStorage.getItem("cart");
-          if (savedCart) {
-            try {
-              setItems(JSON.parse(savedCart));
-            } catch (e) {
-              console.error("Error parsing localStorage cart:", e);
-            }
+  const syncGuestCartForUser = useCallback(async (targetUserId, baseCart = []) => {
+    const normalizedUserId = String(targetUserId);
+    return runSingleFlight(syncPromisesRef.current, normalizedUserId, async () => {
+      try {
+        const syncCart = (guestItems, idempotencyKey) => (
+          cartApiService.syncCart(guestItems, idempotencyKey)
+        );
+        const snapshot = readCartSnapshotForUser(
+          window.localStorage,
+          normalizedUserId,
+        );
+        const result = snapshot.status === "pending"
+          ? await retryPendingCartSync(
+            window.localStorage,
+            normalizedUserId,
+            syncCart,
+          )
+          : await syncPersistedGuestCart(
+            window.localStorage,
+            normalizedUserId,
+            syncCart,
+            baseCart,
+          );
+
+        if (isCurrentCartOwner(currentUserIdRef.current, normalizedUserId)) {
+          if (result.status === "synced" || result.status === "empty") {
+            setItems(result.cart);
+          } else if (result.status === "belongs-to-another-user") {
+            setItems(baseCart);
           }
+          setOwnerId(normalizedUserId);
+          setIsLoaded(true);
         }
-      } else {
-        // Гость - загружаем из localStorage
-        const savedCart = localStorage.getItem("cart");
-        if (savedCart) {
+
+        return result;
+      } catch (error) {
+        console.error("Error syncing guest cart with server:", error);
+
+        if (isCurrentCartOwner(currentUserIdRef.current, normalizedUserId)) {
           try {
-            setItems(JSON.parse(savedCart));
-          } catch (error) {
-            console.error("Error loading cart from localStorage:", error);
+            const snapshot = readCartSnapshotForUser(
+              window.localStorage,
+              normalizedUserId,
+            );
+            setItems(snapshot.items);
+            setOwnerId(normalizedUserId);
+            setIsLoaded(true);
+          } catch (storageError) {
+            console.error("Error restoring guest cart:", storageError);
           }
+          showError("Не удалось синхронизировать корзину. Гостевые товары сохранены локально.");
+        }
+
+        return { status: "failed", cart: null };
+      }
+    });
+  }, [showError]);
+
+  const applyServerCart = useCallback((serverCart, expectedUserId) => {
+    if (!isCurrentCartOwner(currentUserIdRef.current, expectedUserId)) return;
+
+    try {
+      const snapshot = readCartSnapshotForUser(
+        window.localStorage,
+        expectedUserId,
+      );
+
+      if (snapshot.status === "pending") {
+        setItems(restorePendingCart(serverCart, snapshot.pendingSync));
+      } else if (snapshot.status === "guest") {
+        setItems(mergeCartItems(serverCart, snapshot.items));
+        void syncGuestCartForUser(expectedUserId, serverCart);
+      } else {
+        setItems(serverCart);
+      }
+
+      setOwnerId(String(expectedUserId));
+      setIsLoaded(true);
+    } catch (error) {
+      console.error("Error preserving unsynced cart items:", error);
+      showError("Не удалось восстановить товары, ожидающие синхронизации");
+    }
+  }, [showError, syncGuestCartForUser]);
+
+  useEffect(() => {
+    if (
+      authLoading
+      || authStatus === "checking"
+      || authStatus === "unavailable"
+    ) return;
+
+    let isCurrent = true;
+
+    if (authStatus === "anonymous") {
+      try {
+        // This effect restores data from the external localStorage store.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setItems(readAnonymousGuestCart(window.localStorage));
+        setOwnerId("guest");
+        setIsLoaded(true);
+      } catch (error) {
+        console.error("Error loading guest cart:", error);
+        showError("Не удалось восстановить гостевую корзину");
+      }
+
+      return () => {
+        isCurrent = false;
+      };
+    }
+
+    if (authStatus !== "authenticated" || !userId) return undefined;
+
+    const normalizedUserId = String(userId);
+    currentUserIdRef.current = normalizedUserId;
+    setItems([]);
+    setOwnerId(normalizedUserId);
+    setIsLoaded(false);
+    let isLoadingCart = false;
+    let onlineRetryRequested = false;
+
+    const loadAccountCart = async () => {
+      if (isLoadingCart || !isCurrent) return;
+      isLoadingCart = true;
+
+      try {
+        const serverCart = await cartApiService.getCart();
+        if (
+          !isCurrent
+          || !isCurrentCartOwner(currentUserIdRef.current, normalizedUserId)
+        ) return;
+
+        const snapshot = readCartSnapshotForUser(
+          window.localStorage,
+          normalizedUserId,
+        );
+
+        if (snapshot.status === "pending") {
+          setItems(restorePendingCart(serverCart, snapshot.pendingSync));
+          setOwnerId(normalizedUserId);
+          setIsLoaded(true);
+          await syncGuestCartForUser(normalizedUserId, snapshot.pendingSync.baseCart);
+          return;
+        }
+
+        if (snapshot.status === "guest") {
+          await syncGuestCartForUser(normalizedUserId, serverCart);
+          return;
+        }
+
+        setItems(serverCart);
+        setOwnerId(normalizedUserId);
+        setIsLoaded(true);
+      } catch (error) {
+        if (
+          !isCurrent
+          || !isCurrentCartOwner(currentUserIdRef.current, normalizedUserId)
+        ) return;
+
+        console.error("Error loading cart from server:", error);
+        try {
+          const snapshot = readCartSnapshotForUser(
+            window.localStorage,
+            normalizedUserId,
+          );
+          if (snapshot.status === "pending") {
+            setItems(snapshot.items);
+            setOwnerId(normalizedUserId);
+            setIsLoaded(true);
+            await syncGuestCartForUser(
+              normalizedUserId,
+              snapshot.pendingSync.baseCart,
+            );
+          } else if (snapshot.status === "guest") {
+            await syncGuestCartForUser(normalizedUserId, []);
+          } else {
+            setItems([]);
+            setOwnerId(normalizedUserId);
+            setIsLoaded(true);
+          }
+        } catch (storageError) {
+          console.error("Error restoring cart after load failure:", storageError);
+          setItems([]);
+          setOwnerId(normalizedUserId);
+          setIsLoaded(true);
+        }
+        showError("Не удалось загрузить корзину пользователя");
+      } finally {
+        isLoadingCart = false;
+        if (
+          onlineRetryRequested
+          && isCurrent
+          && window.navigator.onLine
+        ) {
+          onlineRetryRequested = false;
+          void loadAccountCart();
         }
       }
-      setIsLoaded(true);
     };
 
-    loadCart();
-  }, []);
+    const handleOnline = () => {
+      if (
+        !window.navigator.onLine
+        || !isCurrent
+        || !isCurrentCartOwner(currentUserIdRef.current, normalizedUserId)
+      ) return;
 
-  // Сохранение корзины
+      if (isLoadingCart) {
+        onlineRetryRequested = true;
+        return;
+      }
+
+      void loadAccountCart();
+    };
+
+    window.addEventListener("online", handleOnline);
+    void loadAccountCart();
+    return () => {
+      isCurrent = false;
+      window.removeEventListener("online", handleOnline);
+    };
+  }, [authLoading, authStatus, userId, syncGuestCartForUser, showError]);
+
   useEffect(() => {
-    if (isLoaded) {
-      // Всегда сохраняем в localStorage (для гостей и как backup)
-      localStorage.setItem("cart", JSON.stringify(items));
+    if (isLoaded && authStatus === "anonymous" && ownerId === "guest") {
+      try {
+        if (readPendingCartSync(window.localStorage)) return;
+        writeGuestCart(window.localStorage, items);
+      } catch (error) {
+        console.error("Error saving guest cart:", error);
+        showError("Не удалось сохранить гостевую корзину");
+      }
     }
-  }, [items, isLoaded]);
+  }, [items, isLoaded, authStatus, ownerId, showError]);
 
   const addToCart = async (product, variant, quantity = 1) => {
     if (!product || !variant) {
       console.error("Product or variant is missing");
       return;
     }
+    if (!Number.isSafeInteger(quantity) || quantity < 1) {
+      throw new Error("Quantity must be a positive safe integer");
+    }
 
-    // Формируем данные товара с fallback
+    const productId = product._id || product.id;
+    const sku = typeof variant.sku === "string" ? variant.sku.trim() : "";
+    const variantId = getVariantId(productId, sku);
+    if (!variantId) {
+      throw new Error("Product ID and variant SKU are required");
+    }
+
+    if (authStatus === "authenticated") {
+      assertCartMutationAllowed(
+        window.localStorage,
+        currentUserIdRef.current,
+      );
+    } else if (authStatus === "anonymous") {
+      assertCartMutationAllowed(window.localStorage, null);
+    } else {
+      throw new Error("Authentication state is unavailable");
+    }
+
+    const priceDetails = getValidPriceDetails(
+      variant.price?.current,
+      variant.price?.old,
+    );
     const cartItem = {
-      id: variant._id || variant.id || `${product._id}-${variant.sku}`,
-      productId: product._id || product.id,
-      variantId: variant._id || variant.id || `${product._id}-${variant.sku}`,
+      id: variantId,
+      productId,
+      variantId,
       name: product.title || "Без названия",
       slug: product.slug || "",
-      price: variant.price?.current || 0,
-      salePrice: variant.price?.old || null,
+      price: priceDetails.currentPrice,
+      salePrice: priceDetails.oldPrice,
       image: product.images?.[0] || "/placeholder.png",
-      quantity: quantity || 1,
-      stock: variant.stock || 0,
+      quantity,
       category: product.category || "",
       variant: {
         label: variant.label || "",
-        sku: variant.sku || "",
+        sku,
       },
     };
 
-    // Если авторизован - отправляем на сервер
-    if (checkAuth()) {
+    if (authStatus === "authenticated") {
+      const requestUserId = currentUserIdRef.current;
       try {
-        const updatedCart = await cartApiService.addToCart(cartItem);
-        setItems(updatedCart);
-        return;
+        const updatedCart = await cartApiService.addToCart({
+          productId,
+          quantity,
+          variant: { sku },
+        });
+        applyServerCart(updatedCart, requestUserId);
       } catch (error) {
         console.error("Error adding to cart on server:", error);
-        // Продолжаем локально если ошибка
+        throw error;
       }
+      return;
+    }
+    const existingItem = items.find(
+      (item) => getItemSkuKey(item) === getSkuKey(productId, sku),
+    );
+    if (
+      existingItem
+      && !Number.isSafeInteger(existingItem.quantity + cartItem.quantity)
+    ) {
+      throw new Error("Quantity must be a positive safe integer");
     }
 
-    // Локальное добавление (для гостей или если ошибка)
-    setItems((prevItems) => {
-      const existingItemIndex = prevItems.findIndex(
-        (item) => item.id === cartItem.id
-      );
-
-      if (existingItemIndex !== -1) {
-        const updatedItems = [...prevItems];
-        updatedItems[existingItemIndex].quantity += cartItem.quantity;
-        return updatedItems;
-      } else {
-        return [...prevItems, cartItem];
-      }
+    setItems((previousItems) => {
+      const updatedItems = [...previousItems];
+      mergeCartItem(updatedItems, cartItem);
+      return updatedItems;
     });
   };
 
-  const removeFromCart = async (id) => {
-    // Если авторизован - удаляем на сервере
-    if (checkAuth()) {
+  const removeFromCart = async (itemOrId) => {
+    const itemKey = itemOrId && typeof itemOrId === "object"
+      ? getItemSkuKey(itemOrId)
+      : null;
+    const variantId = itemKey
+      ? getItemVariantId(itemOrId)
+      : itemOrId && typeof itemOrId === "object"
+        ? getItemVariantId(itemOrId)
+        : itemOrId;
+
+    if (!variantId) return;
+
+    if (authStatus === "authenticated") {
+      assertCartMutationAllowed(
+        window.localStorage,
+        currentUserIdRef.current,
+      );
+    } else if (authStatus === "anonymous") {
+      assertCartMutationAllowed(window.localStorage, null);
+    } else {
+      throw new Error("Authentication state is unavailable");
+    }
+
+    if (authStatus === "authenticated") {
+      const requestUserId = currentUserIdRef.current;
       try {
-        const updatedCart = await cartApiService.removeFromCart(id);
-        setItems(updatedCart);
+        const updatedCart = await cartApiService.removeFromCart(variantId);
+        applyServerCart(updatedCart, requestUserId);
         return;
       } catch (error) {
         console.error("Error removing from cart on server:", error);
-        // Продолжаем локально если ошибка
+        throw error;
       }
     }
-
-    // Локальное удаление
-    setItems((prevItems) => prevItems.filter((item) => item.id !== id));
+    setItems((previousItems) => previousItems.filter((item) => (
+      itemKey
+        ? getItemSkuKey(item) !== itemKey
+        : getItemVariantId(item) !== String(variantId)
+    )));
   };
 
-  const updateQuantity = async (id, quantity) => {
-    if (quantity <= 0) {
-      removeFromCart(id);
-      return;
+  const updateQuantity = async (itemOrId, quantity) => {
+    const itemKey = itemOrId && typeof itemOrId === "object"
+      ? getItemSkuKey(itemOrId)
+      : null;
+    const variantId = itemKey
+      ? getItemVariantId(itemOrId)
+      : itemOrId && typeof itemOrId === "object"
+        ? getItemVariantId(itemOrId)
+        : itemOrId;
+
+    if (!variantId) return;
+
+    if (authStatus === "authenticated") {
+      assertCartMutationAllowed(
+        window.localStorage,
+        currentUserIdRef.current,
+      );
+    } else if (authStatus === "anonymous") {
+      assertCartMutationAllowed(window.localStorage, null);
+    } else {
+      throw new Error("Authentication state is unavailable");
     }
 
-    // Если авторизован - обновляем на сервере
-    if (checkAuth()) {
+    if (quantity <= 0) {
+      await removeFromCart(itemOrId);
+      return;
+    }
+    if (!Number.isSafeInteger(quantity)) {
+      throw new Error("Quantity must be a positive safe integer");
+    }
+
+    if (authStatus === "authenticated") {
+      const requestUserId = currentUserIdRef.current;
       try {
-        const updatedCart = await cartApiService.updateCartItem(id, quantity);
-        setItems(updatedCart);
+        const updatedCart = await cartApiService.updateCartItem(variantId, quantity);
+        applyServerCart(updatedCart, requestUserId);
         return;
       } catch (error) {
         console.error("Error updating quantity on server:", error);
-        // Продолжаем локально если ошибка
+        throw error;
       }
     }
-
-    // Локальное обновление
-    setItems((prevItems) =>
-      prevItems.map((item) =>
-        item.id === id ? { ...item, quantity } : item
-      )
-    );
+    setItems((previousItems) => previousItems.map((item) => (
+      itemKey
+        ? getItemSkuKey(item) === itemKey ? { ...item, quantity } : item
+        : getItemVariantId(item) === String(variantId) ? { ...item, quantity } : item
+    )));
   };
 
   const clearCart = async () => {
-    // Если авторизован - очищаем на сервере
-    if (checkAuth()) {
+    if (authStatus === "authenticated") {
+      const requestUserId = currentUserIdRef.current;
       try {
-        await cartApiService.clearCart();
+        const updatedCart = await cartApiService.clearCart();
+        applyServerCart(updatedCart, requestUserId);
       } catch (error) {
         console.error("Error clearing cart on server:", error);
+        showError("Не удалось очистить корзину на сервере");
       }
-    }
-
-    // Очищаем локально
-    setItems([]);
-    localStorage.removeItem("cart");
-  };
-
-  const getTotalPrice = () => {
-    return items.reduce((total, item) => {
-      return total + item.price * item.quantity;
-    }, 0);
-  };
-
-  const getTotalItems = () => {
-    return items.reduce((total, item) => total + item.quantity, 0);
-  };
-
-  const isInCart = (productId, variantId) => {
-    return items.some((item) => item.id === variantId || item.productId === productId);
-  };
-
-  // Merge guest cart with user cart при логине
-  const mergeGuestCart = async (userCartItems = []) => {
-    const guestCart = items; // Текущая корзина гостя
-
-    // Обновляем статус авторизации
-    setIsAuthenticated(true);
-
-    if (guestCart.length === 0) {
-      // Если у гостя пустая корзина, просто загружаем корзину пользователя
-      setItems(userCartItems);
       return;
     }
+    if (authStatus !== "anonymous") {
+      throw new Error("Authentication state is unavailable");
+    }
 
-    // Синхронизируем с сервером
+    assertCartMutationAllowed(window.localStorage, null);
+    setItems([]);
+    window.localStorage.removeItem(GUEST_CART_STORAGE_KEY);
+  };
+
+  const completeCheckout = ({ serverCart, expectedItems, expectedOwnerId }) => {
+    if (!expectedOwnerId || expectedOwnerId !== activeOwnerId) {
+      return "owner-changed";
+    }
+
+    if (
+      authStatus === "authenticated"
+      && String(userId) === expectedOwnerId
+    ) {
+      if (!Array.isArray(serverCart)) return "server-cart-unavailable";
+      applyServerCart(serverCart, expectedOwnerId);
+      return "server-cart-applied";
+    }
+
+    if (authStatus !== "anonymous" || expectedOwnerId !== "guest") {
+      return "owner-changed";
+    }
+
     try {
-      const mergedCart = await cartApiService.syncCart(guestCart);
-      setItems(mergedCart);
-      // Очищаем localStorage после успешной синхронизации
-      localStorage.removeItem("cart");
-    } catch (error) {
-      console.error("Error syncing cart with server:", error);
-
-      // Если ошибка - делаем merge локально
-      if (userCartItems.length === 0) {
-        // Оставляем корзину гостя
-        return;
+      assertCartMutationAllowed(window.localStorage, null);
+      const persistedGuestItems = readAnonymousGuestCart(window.localStorage);
+      if (
+        getCheckoutCartSignature(itemsRef.current)
+        !== getCheckoutCartSignature(expectedItems || [])
+        || getCheckoutCartSignature(persistedGuestItems)
+        !== getCheckoutCartSignature(expectedItems || [])
+      ) {
+        return "cart-changed";
       }
 
-      // Объединяем корзины локально
-      const mergedCart = [...userCartItems];
-
-      guestCart.forEach((guestItem) => {
-        const existingItemIndex = mergedCart.findIndex(
-          (item) => item.id === guestItem.id
-        );
-
-        if (existingItemIndex !== -1) {
-          const existingItem = mergedCart[existingItemIndex];
-          const newQuantity = existingItem.quantity + guestItem.quantity;
-          const finalQuantity = Math.min(newQuantity, guestItem.stock);
-
-          mergedCart[existingItemIndex] = {
-            ...existingItem,
-            quantity: finalQuantity,
-          };
-        } else {
-          mergedCart.push(guestItem);
-        }
-      });
-
-      setItems(mergedCart);
+      window.localStorage.removeItem(GUEST_CART_STORAGE_KEY);
+      setItems([]);
+      return "guest-cart-cleared";
+    } catch (error) {
+      console.error("Could not reconcile guest cart after checkout:", error);
+      return "not-cleared";
     }
+  };
+
+  const getTotalPrice = () => getCartTotalPrice(visibleItems);
+
+  const getTotalItems = () => visibleItems.reduce(
+    (total, item) => total + item.quantity,
+    0,
+  );
+
+  const isInCart = (productId, sku) => {
+    const itemKey = getSkuKey(productId, sku);
+    return Boolean(
+      itemKey && visibleItems.some((item) => getItemSkuKey(item) === itemKey),
+    );
+  };
+
+  const mergeGuestCart = async (targetUser, userCartItems = []) => {
+    const targetUserId = targetUser?._id || targetUser?.id || targetUser;
+    if (!targetUserId) {
+      throw new Error("User ID is required to sync the guest cart");
+    }
+
+    return syncGuestCartForUser(String(targetUserId), userCartItems);
   };
 
   const value = {
-    items,
+    items: visibleItems,
     addToCart,
     removeFromCart,
     updateQuantity,
     clearCart,
+    completeCheckout,
+    activeOwnerId,
     getTotalPrice,
     getTotalItems,
     isInCart,

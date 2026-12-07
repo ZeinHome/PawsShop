@@ -1,16 +1,23 @@
 import { api } from "./api";
 
+let categoriesPromise;
+
 export async function getCategories() {
-  try {
-    const response = await api.get("/categories");
-    return response.data;
-  } catch (error) {
-    console.error(
-      "Error fetching categories:",
-      error,
-    );
-    throw new Error("Failed to fetch categories");
+  if (!categoriesPromise) {
+    categoriesPromise = api
+      .get("/categories")
+      .then((response) => response.data)
+      .catch((error) => {
+        categoriesPromise = undefined;
+        console.error(
+          "Error fetching categories:",
+          error,
+        );
+        throw new Error("Failed to fetch categories");
+      });
   }
+
+  return categoriesPromise;
 }
 
 export async function getCategory(slug) {

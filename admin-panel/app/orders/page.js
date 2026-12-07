@@ -23,7 +23,13 @@ export default function OrdersPage() {
   const fetchOrders = async () => {
     try {
       const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
-      const response = await fetch(`${API_URL}/admin/orders`);
+      const response = await fetch(`${API_URL}/admin/orders`, {
+        credentials: "include",
+      });
+      if (!response.ok) {
+        throw new Error(`Failed to fetch orders (${response.status})`);
+      }
+
       const data = await response.json();
       setOrders(Array.isArray(data) ? data : []);
     } catch (error) {
@@ -52,6 +58,7 @@ export default function OrdersPage() {
         headers: {
           "Content-Type": "application/json",
         },
+        credentials: "include",
         body: JSON.stringify({ status: newStatus }),
       });
 

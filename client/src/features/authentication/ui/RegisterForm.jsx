@@ -1,13 +1,7 @@
 "use client";
 
-import {
-  Formik,
-  Form,
-  Field,
-  ErrorMessage,
-} from "formik";
-
 import { useState } from "react";
+import { Formik, Form } from "formik";
 
 import { registerSchema } from "../lib/registerSchema";
 import { useAuthActions } from "../hooks/useAuthActions";
@@ -18,12 +12,20 @@ import {
   AUTH_TABS,
 } from "@shared";
 
+import FloatingField from "./FloatingField";
+import AuthSubmitButton from "./AuthSubmitButton";
+
+const initialValues = {
+  firstName: "",
+  email: "",
+  password: "",
+  confirmPassword: "",
+};
+
 const RegisterForm = () => {
   const [error, setError] = useState("");
-
   const { register } = useAuthActions();
-
-  const { openModal, closeModal } = useModals();
+  const { openModal } = useModals();
 
   const handleSubmit = async (
     values,
@@ -35,8 +37,6 @@ const RegisterForm = () => {
 
     if (!result.success) {
       setError(result.message);
-    } else {
-      closeModal();
     }
 
     setSubmitting(false);
@@ -44,102 +44,74 @@ const RegisterForm = () => {
 
   return (
     <div className="auth-form">
-      <h2 className="auth-form__title">
+      <h2
+        id="auth-title"
+        className="auth-form__title"
+      >
         Реєстрація
       </h2>
 
+      <p className="auth-form__description">
+        Створіть акаунт, щоб бачити історію
+        замовлень
+      </p>
+
       {error && (
-        <div className="auth-form__error-message">
+        <div
+          className="auth-form__error-message"
+          role="alert"
+        >
           {error}
         </div>
       )}
 
       <Formik
-        initialValues={{
-          firstName: "",
-          email: "",
-          password: "",
-          confirmPassword: "",
-        }}
+        initialValues={initialValues}
         validationSchema={registerSchema}
         onSubmit={handleSubmit}
       >
         {({ isSubmitting }) => (
-          <Form className="auth-form__form">
-            <div className="auth-form__field">
-              <label>Ім'я</label>
+          <Form
+            className="auth-form__form"
+            noValidate
+          >
+            <FloatingField
+              name="firstName"
+              label="Ім'я"
+              autoComplete="given-name"
+            />
 
-              <Field
-                name="firstName"
-                className="auth-form__input"
-              />
+            <FloatingField
+              name="email"
+              type="email"
+              label="Email"
+              autoComplete="email"
+              inputMode="email"
+            />
 
-              <ErrorMessage
-                name="firstName"
-                component="div"
-                className="auth-form__error"
-              />
-            </div>
+            <FloatingField
+              name="password"
+              type="password"
+              label="Пароль"
+              autoComplete="new-password"
+            />
 
-            <div className="auth-form__field">
-              <label>Email</label>
+            <FloatingField
+              name="confirmPassword"
+              type="password"
+              label="Повторіть пароль"
+              autoComplete="new-password"
+            />
 
-              <Field
-                type="email"
-                name="email"
-                className="auth-form__input"
-              />
-
-              <ErrorMessage
-                name="email"
-                component="div"
-                className="auth-form__error"
-              />
-            </div>
-
-            <div className="auth-form__field">
-              <label>Пароль</label>
-
-              <Field
-                type="password"
-                name="password"
-                className="auth-form__input"
-              />
-
-              <ErrorMessage
-                name="password"
-                component="div"
-                className="auth-form__error"
-              />
-            </div>
-
-            <div className="auth-form__field">
-              <label>Повторіть пароль</label>
-
-              <Field
-                type="password"
-                name="confirmPassword"
-                className="auth-form__input"
-              />
-
-              <ErrorMessage
-                name="confirmPassword"
-                component="div"
-                className="auth-form__error"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="auth-form__submit"
+            <AuthSubmitButton
+              isSubmitting={isSubmitting}
+              loadingText="Створення..."
             >
-              {isSubmitting
-                ? "Створення..."
-                : "Зареєструватися"}
-            </button>
+              Зареєструватися
+            </AuthSubmitButton>
 
-            <div className="auth-form__links">
+            <p className="auth-form__switch">
+              Уже є акаунт?{" "}
               <button
                 type="button"
                 className="auth-form__link"
@@ -149,9 +121,9 @@ const RegisterForm = () => {
                   })
                 }
               >
-                Уже є акаунт?
+                Увійти
               </button>
-            </div>
+            </p>
           </Form>
         )}
       </Formik>

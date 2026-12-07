@@ -9,6 +9,9 @@ const cartRoutes = require("./routes/cart.routes");
 const orderRoutes = require("./routes/order.routes");
 const statsRoutes = require("./routes/stats.routes");
 const wishlistRoutes = require("./routes/wishlist.routes");
+const adminAuthRoutes = require("./routes/adminAuth.routes");
+const adminProductRoutes = require("./routes/adminProduct.routes");
+const adminCategoryRoutes = require("./routes/adminCategory.routes");
 
 const app = express();
 
@@ -38,6 +41,9 @@ app.use("/api/categories", categoryRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/cart", cartRoutes);
 app.use("/api/orders", orderRoutes);
+app.use("/api/admin/auth", adminAuthRoutes);
+app.use("/api/admin/products", adminProductRoutes);
+app.use("/api/admin/categories", adminCategoryRoutes);
 app.use("/api/admin", statsRoutes);
 app.use("/api/wishlist", wishlistRoutes);
 

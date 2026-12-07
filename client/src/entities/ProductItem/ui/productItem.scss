@@ -11,8 +11,15 @@
   background-color: var(--color-card-2);
   color: var(--color-text-secondary);
   border-radius: $r-card-desktop;
-  border: 2px solid var(--color-border);
+  border: 2px solid transparent;
   padding: 16px;
+
+  transition: all 0.2s ease;
+
+  &:hover {
+    border: 2px solid var(--color-primary);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  }
 
   &__image {
     aspect-ratio: 1/1;
@@ -184,7 +191,9 @@
     justify-content: center;
 
     &:hover {
-      background-color: var(--color-primary-hover);
+      background-color: var(
+        --color-primary-hover
+      );
       transform: scale(1.1);
     }
 
@@ -215,7 +224,9 @@
       }
 
       &:hover {
-        background-color: var(--color-primary-hover);
+        background-color: var(
+          --color-primary-hover
+        );
         transform: scale(1.15);
       }
     }

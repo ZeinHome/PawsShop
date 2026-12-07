@@ -30,6 +30,19 @@ export { default as InstagramIcon } from "./icons/social-media/InstagramIcon";
 export { default as FaceBookIcon } from "./icons/social-media/FaceBookIcon";
 export { default as YouTubeIcon } from "./icons/social-media/YouTubeIcon";
 export { default as BasketIcon } from "./icons/BasketIcon";
+export { default as IconDeleteTrash } from "./icons/IconDeleteTrash";
+export { default as IconPaw } from "./icons/IconPaw";
+
+// footer
+export { default as IconMail } from "./icons/footer/IconMail";
+export { default as IconInfo } from "./icons/footer/IconInfo";
+export { default as IconClock } from "./icons/footer/IconClock";
+export { default as IconSupport } from "./icons/footer/IconSupport";
+export { default as IconPhone } from "./icons/footer/IconPhone";
+export { default as IconProfile } from "./icons/footer/IconProfile";
+export { default as IconJoin } from "./icons/footer/IconJoin";
+
+// icon
 
 // lib
 export {

@@ -33,6 +33,7 @@
     text-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
 
     transition: all 0.3s ease;
+
     &:hover {
       color: var(--color-primary-hover);
       font-weight: $fw-extrabold;
@@ -40,6 +41,10 @@
 
     @include down($bp-tablet) {
       font-size: 24px;
+    }
+
+    @include down($bp-mobile) {
+      font-size: 18px;
     }
   }
 
@@ -49,6 +54,10 @@
 
     @include down($bp-tablet) {
       gap: 8px;
+    }
+
+    @include down($bp-mobile) {
+      gap: 4px;
     }
   }
 
@@ -88,6 +97,15 @@
       svg {
         width: 18px;
         height: 18px;
+      }
+    }
+
+    @include down($bp-mobile) {
+      padding: 8px;
+
+      svg {
+        width: 16px;
+        height: 16px;
       }
     }
   }
@@ -225,8 +243,8 @@
   transition: right 0.3s ease;
   overflow-y: auto;
 
-  @media (max-width: 480px) {
-    width: 80%;
+  @media (max-width: $bp-mobile) {
+    width: 90%;
   }
 
   &--open {
@@ -251,7 +269,7 @@
   }
 
   &__title {
-    font-size: 20px;
+    font-size: 28px;
     font-weight: $fw-bold;
     color: var(--color-text-primary);
   }
@@ -260,7 +278,6 @@
     background: none;
     border: none;
     cursor: pointer;
-    padding: 8px;
     color: var(--color-text-primary);
     transition: color 0.3s ease;
 
@@ -269,26 +286,19 @@
     }
 
     svg {
-      width: 24px;
-      height: 24px;
+      width: 20px;
+      height: 20px;
+      path {
+        fill: var(--color-text-primary);
+      }
     }
-  }
-
-  &__nav {
-    padding: 20px 0;
-  }
-
-  &__list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
   }
 
   &__item {
     a {
       display: block;
       padding: 16px 20px;
-      font-size: 18px;
+      font-size: 24px;
       font-weight: $fw-bold;
       color: var(--color-text-primary);
       text-decoration: none;

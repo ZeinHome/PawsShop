@@ -4,6 +4,7 @@ import {
   useModals,
   MODALS,
   AUTH_TABS,
+  IconPaw,
 } from "@shared";
 
 import LoginForm from "./LoginForm";
@@ -22,10 +23,13 @@ const AuthModal = () => {
     modal.data?.tab || AUTH_TABS.LOGIN;
 
   return (
-    <div className="modal-overlay">
+    <div className="modal-overlay auth-modal-overlay">
       <div
         className="modal-content auth-modal"
         ref={registerModalRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="auth-title"
       >
         <button
           className="modal-close"
@@ -35,14 +39,16 @@ const AuthModal = () => {
           ×
         </button>
 
+        <div className="auth-modal__badge">
+          <IconPaw />
+        </div>
+
         {currentTab === AUTH_TABS.LOGIN && (
           <LoginForm />
         )}
-
         {currentTab === AUTH_TABS.REGISTER && (
           <RegisterForm />
         )}
-
         {currentTab === AUTH_TABS.RESTORE && (
           <RestorePasswordForm />
         )}

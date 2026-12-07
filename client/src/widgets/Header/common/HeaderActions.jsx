@@ -82,15 +82,21 @@ export const HeaderActions = ({
     (action) => action.type === "locale",
   );
 
+  const wishlistAction = actions.find(
+    (action) => action.type === "wishlist",
+  );
+
   return (
     <>
       <ul className="header__actions">
         {actions
           .filter(
             (action) =>
-              !["theme", "locale"].includes(
-                action.type,
-              ),
+              ![
+                "theme",
+                "locale",
+                "wishlist",
+              ].includes(action.type),
           )
           .map((action) => (
             <li
@@ -110,6 +116,20 @@ export const HeaderActions = ({
 
         {!isMobile && (
           <>
+            {wishlistAction && (
+              <li
+                className="header__action header__action--wishlist"
+                onClick={wishlistAction.onClick}
+              >
+                {wishlistAction.label}
+                {wishlistAction.count > 0 && (
+                  <span className="header__action-badge">
+                    {wishlistAction.count}
+                  </span>
+                )}
+              </li>
+            )}
+
             <li
               className="header__action header__action--theme"
               onClick={themeAction.onClick}
@@ -127,9 +147,7 @@ export const HeaderActions = ({
         )}
 
         {isMobile && (
-          <li
-            className="header__action header__action--burger"
-          >
+          <li className="header__action header__action--burger">
             <button
               ref={menuTriggerRef}
               type="button"

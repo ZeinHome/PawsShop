@@ -3,9 +3,29 @@ const Product = require("../models/Product");
 // Получить все продукты с фильтрацией
 const getProducts = async (req, res) => {
   try {
-    const { category, subcategory, flavors, age, size, special, brand, sale } = req.query;
+    const {
+      category,
+      subcategory,
+      flavors,
+      age,
+      size,
+      special,
+      brand,
+      sale,
+      available,
+    } = req.query;
 
     const filter = {};
+
+    if (available !== undefined) {
+      if (available !== "true" && available !== "false") {
+        return res.status(400).json({ message: "Invalid available filter" });
+      }
+
+      filter["variants.availability"] = available === "true"
+        ? "in_stock"
+        : { $ne: "in_stock" };
+    }
 
     if (category) filter.category = category;
     if (subcategory) filter.subcategory = subcategory;

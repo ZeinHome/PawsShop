@@ -16,7 +16,7 @@ import {
   getHeaderConfig,
 } from "@shared";
 
-const Header = () => {
+const Header = ({ mobileCategoryMenu }) => {
   const { t, locale } = useTranslations();
   const { modal, closeModal } = useModals();
   const menuTriggerRef = useRef(null);
@@ -24,7 +24,7 @@ const Header = () => {
   const config = getHeaderConfig(t, locale);
 
   return (
-    <header className="header">
+    <header className="header ">
       <div className="container">
         <Link href="/">
           <h1 className="header__logo">
@@ -42,10 +42,13 @@ const Header = () => {
             localeAction,
           }) => (
             <MobileMenu
-              isOpen={modal.type === MODALS.MOBILE_MENU}
+              isOpen={
+                modal.type === MODALS.MOBILE_MENU
+              }
               isMobile={isMobile}
               onClose={closeModal}
               navItems={config}
+              categoryMenu={mobileCategoryMenu}
               triggerRef={menuTriggerRef}
               themeAction={themeAction}
               localeAction={localeAction}

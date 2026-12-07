@@ -37,7 +37,7 @@ api.interceptors.response.use(
         // Повторяем оригинальный запрос
         return api(originalRequest);
       } catch (refreshError) {
-        // Если обновление не удалось, тихо возвращаем ошибку (не редиректим)
+        refreshError.authRefreshFailed = true;
         return Promise.reject(refreshError);
       }
     }

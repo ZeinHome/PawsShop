@@ -3,6 +3,7 @@
 import {
   useTranslations,
   getFooterConfig,
+  IconJoin,
 } from "@shared";
 import SocialList from "@shared/ui/SocialList";
 
@@ -20,9 +21,17 @@ const Footer = () => {
               key={block.id}
               className={`footer__group footer__group--${block.id}`}
             >
-              <h3 className="footer__title">
-                {block.title}
-              </h3>
+              <div className="footer__wrapper">
+                <h3 className="footer__title">
+                  {block.title}
+                </h3>
+
+                {block.icon && (
+                  <div className="footer__icon">
+                    {block.icon}
+                  </div>
+                )}
+              </div>
 
               {block.text && (
                 <p className="footer__text">
@@ -65,9 +74,16 @@ const Footer = () => {
           ))}
 
           <div className="footer__social footer__group--social">
-            <h3 className="footer__title">
-              {t("footer.join")}
-            </h3>
+            <div className="footer__wrapper">
+              <h3 className="footer__title">
+                {t("footer.join")}
+              </h3>
+
+              <div className="footer__icon">
+                <IconJoin />
+              </div>
+            </div>
+
             <SocialList />
           </div>
         </div>

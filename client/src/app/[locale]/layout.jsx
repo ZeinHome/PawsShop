@@ -1,3 +1,4 @@
+import CategoryMenu from "@widgets/CategoryMenu";
 import Header from "@widgets/Header";
 import Footer from "@widgets/Footer";
 import { Cart } from "@widgets/Cart";
@@ -12,7 +13,11 @@ export default function LocaleLayout({ children }) {
         <WishlistProvider>
           <CartProvider>
             <PageLoader />
-            <Header />
+            <Header
+              mobileCategoryMenu={
+                <CategoryMenu variant="mobile" />
+              }
+            />
 
             <main>{children}</main>
 

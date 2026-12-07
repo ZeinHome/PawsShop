@@ -309,7 +309,7 @@ export default function ProductList({ products, onDelete, categories = [] }) {
                       </span>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      {product.variants?.[0]?.stock > 0 ? (
+                      {product.variants?.some((variant) => variant.availability === 'in_stock') ? (
                         <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
                           <span className="w-1.5 h-1.5 bg-green-500 rounded-full mr-1.5"></span>
                           В наличии

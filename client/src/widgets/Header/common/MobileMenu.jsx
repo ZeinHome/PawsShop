@@ -1,16 +1,23 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import {
+  cloneElement,
+  isValidElement,
+  useEffect,
+  useRef,
+} from "react";
 
 import Link from "next/link";
 
 import { useModals } from "@shared";
+import IconCloseButton from "@shared/icons/IconCloseButton";
 
 export const MobileMenu = ({
   isOpen,
   isMobile,
   onClose,
   navItems,
+  categoryMenu,
   triggerRef,
   themeAction,
   localeAction,
@@ -20,6 +27,14 @@ export const MobileMenu = ({
 
   const { registerModalRef, clearModalRef } =
     useModals();
+
+  const categoryMenuContent = isValidElement(
+    categoryMenu,
+  )
+    ? cloneElement(categoryMenu, {
+        onNavigate: onClose,
+      })
+    : categoryMenu;
 
   useEffect(() => {
     if (isOpen) {
@@ -60,7 +75,9 @@ export const MobileMenu = ({
       );
     const firstElement = focusableElements?.[0];
     const lastElement =
-      focusableElements?.[focusableElements.length - 1];
+      focusableElements?.[
+        focusableElements.length - 1
+      ];
 
     if (!firstElement || !lastElement) {
       event.preventDefault();
@@ -86,7 +103,10 @@ export const MobileMenu = ({
       )
     ) {
       event.preventDefault();
-      (event.shiftKey ? lastElement : firstElement).focus();
+      (event.shiftKey
+        ? lastElement
+        : firstElement
+      ).focus();
     }
   };
 
@@ -112,7 +132,9 @@ export const MobileMenu = ({
         className={`mobile-menu ${
           isOpen ? "mobile-menu--open" : ""
         }`}
-        onKeyDown={isOpen ? handleKeyDown : undefined}
+        onKeyDown={
+          isOpen ? handleKeyDown : undefined
+        }
       >
         <div className="mobile-menu__header">
           <h2 className="mobile-menu__title">
@@ -125,7 +147,7 @@ export const MobileMenu = ({
             aria-label="Закрыть меню"
             onClick={onClose}
           >
-            ✕
+            <IconCloseButton />
           </button>
         </div>
 
@@ -148,6 +170,8 @@ export const MobileMenu = ({
             )}
           </ul>
         </nav>
+
+        {isMobile && isOpen && categoryMenuContent}
 
         {isMobile && (
           <div className="mobile-menu__actions">

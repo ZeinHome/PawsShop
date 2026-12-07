@@ -101,7 +101,7 @@ const ProfilePage = () => {
                     <div className={styles.profileForm__row}>
                       <div className={styles.profileForm__field}>
                         <label htmlFor="firstName" className={styles.profileForm__label}>
-                          Ім'я <span className={styles.profileForm__required}>*</span>
+                          Ім&apos;я <span className={styles.profileForm__required}>*</span>
                         </label>
                         <Field
                           type="text"

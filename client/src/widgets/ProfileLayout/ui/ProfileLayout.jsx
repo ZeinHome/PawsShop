@@ -1,17 +1,16 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useLocale, useAuth } from "@shared";
+import { usePathname } from "next/navigation";
+import { useAuth, useLocale } from "@shared";
+import { useAuthActions } from "@features/authentication";
 import "./ProfileLayout.scss";
 
 const ProfileLayout = ({ children, user }) => {
   const pathname = usePathname();
-  const router = useRouter();
   const locale = useLocale();
-  const { logout } = useAuth();
-  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const { logout } = useAuthActions();
+  const { logoutPending } = useAuth();
 
   const menuItems = [
     {
@@ -28,13 +27,9 @@ const ProfileLayout = ({ children, user }) => {
 
   const handleLogout = async () => {
     try {
-      setIsLoggingOut(true);
       await logout();
-      router.push(`/${locale}`);
     } catch (error) {
       console.error("Logout error:", error);
-    } finally {
-      setIsLoggingOut(false);
     }
   };
 
@@ -70,11 +65,11 @@ const ProfileLayout = ({ children, user }) => {
 
         <button
           onClick={handleLogout}
-          disabled={isLoggingOut}
+          disabled={logoutPending}
           className="profile-sidebar__logout"
         >
           <span className="profile-sidebar__icon">🚪</span>
-          <span>{isLoggingOut ? "Выход..." : "Выйти"}</span>
+          <span>{logoutPending ? "Выход..." : "Выйти"}</span>
         </button>
       </aside>
 

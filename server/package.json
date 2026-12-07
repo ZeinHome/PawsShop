@@ -5,8 +5,10 @@
   "main": "server.js",
   "scripts": {
     "dev": "node server.js",
+    "admin:create": "node scripts/createAdmin.js",
+    "migrate:availability": "node src/migrations/migrateProductAvailability.js",
     "seed:categories": "node src/seedCategories.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test --test-concurrency=1 test/customer-auth.contract.test.js test/admin-auth.contract.test.js test/admin-model.contract.test.js test/admin-bootstrap.test.js test/product-availability.migration.test.js"
   },
   "keywords": [],
   "author": "",

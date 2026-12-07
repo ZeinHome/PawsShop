@@ -125,3 +125,142 @@
     }
   }
 }
+
+.category-menu__mobile {
+  padding: 12px 20px;
+  border-top: 1px solid var(--color-border);
+}
+
+.category-menu__status,
+.category-menu__error {
+  padding: 8px;
+  color: var(--color-text-primary);
+  font-size: 14px;
+}
+
+.category-menu__error p {
+  margin: 0 0 8px;
+}
+
+.category-menu__error button {
+  padding: 6px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary-hover);
+    outline-offset: 2px;
+  }
+}
+
+.category-menu--mobile {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  .category-menu__item {
+    position: static;
+    display: block;
+    width: 100%;
+    text-transform: none;
+    background-color: transparent;
+  }
+
+  .category-menu__item:hover {
+    box-shadow: none;
+    background-color: transparent;
+
+    .category-menu__title {
+      color: var(--color-text-primary);
+    }
+
+    .category-menu__icon svg,
+    .category-menu__icon svg path {
+      fill: var(--color-text-primary);
+      stroke: var(--color-text-primary);
+    }
+
+    .category-menu__dropdown {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+    }
+  }
+
+  .category-menu__row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .category-menu__link--mobile {
+    flex: 1;
+    justify-content: flex-start;
+    text-align: left;
+    min-width: 0;
+    padding: 12px 8px;
+  }
+
+  .category-menu__title {
+    font-size: 16px;
+  }
+
+  .category-menu__toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-text-primary);
+    font: inherit;
+    font-size: 24px;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--color-primary-hover);
+      outline-offset: -2px;
+    }
+  }
+
+  .category-menu__dropdown--mobile {
+    position: static;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0 0 8px 24px;
+    background: transparent;
+    box-shadow: none;
+    border-radius: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: none;
+    z-index: auto;
+    list-style: none;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .category-menu__subitem {
+    display: block;
+    padding: 10px 8px;
+    font-size: 15px;
+  }
+}

@@ -1,3 +1,4 @@
+import CategoryGrid from "@widgets/CategoryGrid";
 import CategoryMenu from "@widgets/CategoryMenu";
 import Hero from "@widgets/Hero";
 import CatalogSwiper from "@widgets/CatalogSwiper";
@@ -13,14 +14,13 @@ export default async function Home({ params }) {
   const { locale = "uk" } = await params;
   const catalog = getCatalogConfig(locale);
 
-  const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+  const API_URL =
+    process.env.NEXT_PUBLIC_API_URL ||
+    "http://localhost:5000/api";
 
-  const res = await fetch(
-    `${API_URL}/products`,
-    {
-      cache: "no-store",
-    },
-  );
+  const res = await fetch(`${API_URL}/products`, {
+    cache: "no-store",
+  });
   const products = await res.json();
   const localizedProducts = getLocalizedProducts(
     products,
@@ -30,8 +30,9 @@ export default async function Home({ params }) {
   return (
     <main>
       <div className="container">
-        <CategoryMenu />
-        <Hero />
+        <CategoryGrid />
+        {/* <CategoryMenu />
+        <Hero /> */}
 
         <CatalogSwiper
           title={catalog.title}

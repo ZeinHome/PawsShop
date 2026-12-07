@@ -11,13 +11,4 @@ router.get("/:id", productController.getProductById);
 // Получить продукт по slug
 router.get("/slug/:slug", productController.getProductBySlug);
 
-// Создать продукт
-router.post("/", productController.createProduct);
-
-// Обновить продукт
-router.put("/:id", productController.updateProduct);
-
-// Удалить продукт
-router.delete("/:id", productController.deleteProduct);
-
 module.exports = router;

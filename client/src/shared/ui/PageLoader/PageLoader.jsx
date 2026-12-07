@@ -1,17 +1,32 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Loader } from "@shared";
+import { Loader, useAuth } from "@shared";
 
 const PageLoader = () => {
   const [loading, setLoading] = useState(false);
   const pathname = usePathname();
+  const previousPathname = useRef(pathname);
+  const { logoutPending, setLogoutPending } = useAuth();
 
   useEffect(() => {
     // Скрываем лоадер при изменении pathname
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(false);
   }, [pathname]);
+
+  useEffect(() => {
+    if (!logoutPending) {
+      previousPathname.current = pathname;
+      return;
+    }
+
+    if (pathname !== previousPathname.current) {
+      previousPathname.current = pathname;
+      setLogoutPending(false);
+    }
+  }, [logoutPending, pathname, setLogoutPending]);
 
   useEffect(() => {
     const handleClick = (e) => {
@@ -32,7 +47,7 @@ const PageLoader = () => {
     };
   }, [pathname]);
 
-  if (!loading) return null;
+  if (!loading && !logoutPending) return null;
 
   return <Loader fullScreen />;
 };

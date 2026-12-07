@@ -1,27 +1,31 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { useModals } from "@shared";
-import AuthModal from "@features/authentication/ui/AuthModal";
+import { AUTH_TABS, MODALS, useModals } from "@shared";
 
 export default function LoginPage() {
   const router = useRouter();
-  const { setIsModalOpen } = useModals();
+  const { modal, setModal } = useModals();
+  const authModalWasOpen = useRef(false);
 
   useEffect(() => {
-    // Открываем модалку авторизации при загрузке страницы
-    setIsModalOpen("auth");
-  }, [setIsModalOpen]);
+    setModal({
+      type: MODALS.AUTH,
+      data: { tab: AUTH_TABS.LOGIN },
+    });
+  }, [setModal]);
 
-  const handleClose = () => {
-    // При закрытии модалки перенаправляем на главную
-    router.push("/");
-  };
+  useEffect(() => {
+    if (modal.type === MODALS.AUTH) {
+      authModalWasOpen.current = true;
+    } else if (authModalWasOpen.current) {
+      authModalWasOpen.current = false;
+      router.push("/");
+    }
+  }, [modal.type, router]);
 
   return (
-    <div style={{ minHeight: "80vh", display: "flex", alignItems: "center", justifyContent: "center" }}>
-      <AuthModal onClose={handleClose} />
-    </div>
+    <div style={{ minHeight: "80vh" }} />
   );
 }

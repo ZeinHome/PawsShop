@@ -6,6 +6,26 @@ const orderSchema = new mongoose.Schema({
     ref: "User",
     required: false, // Теперь необязательно - для гостей
   },
+  idempotencyOwner: {
+    type: String,
+  },
+  idempotencyKey: {
+    type: String,
+  },
+  idempotencyHash: {
+    type: String,
+  },
+  cartSnapshotId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Cart",
+  },
+  cartSnapshotRevision: {
+    type: Number,
+    min: 0,
+  },
+  cartSnapshotMatchesOrder: {
+    type: Boolean,
+  },
   isGuest: {
     type: Boolean,
     default: false,
@@ -35,6 +55,8 @@ const orderSchema = new mongoose.Schema({
         type: String,
       },
       variant: {
+        label: String,
+        sku: String,
         size: String,
         color: String,
       },
@@ -52,6 +74,10 @@ const orderSchema = new mongoose.Schema({
     email: {
       type: String,
       required: true,
+    },
+    deliveryMethod: {
+      type: String,
+      enum: ["novaPoshta", "ukrPoshta", "pickup"],
     },
     city: {
       type: String,
@@ -85,5 +111,15 @@ const orderSchema = new mongoose.Schema({
     default: Date.now,
   },
 });
+
+orderSchema.index(
+  { idempotencyOwner: 1, idempotencyKey: 1 },
+  {
+    unique: true,
+    partialFilterExpression: {
+      idempotencyKey: { $type: "string" },
+    },
+  },
+);
 
 module.exports = mongoose.model("Order", orderSchema);

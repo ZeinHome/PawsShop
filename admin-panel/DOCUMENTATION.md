@@ -110,7 +110,7 @@ DELETE /api/products/:id   - Удалить товар
       old: 999,
       currency: "UAH"
     },
-    stock: 10
+    availability: "in_stock"
   }],
   properties: {
     type: ["dry"],
@@ -175,7 +175,7 @@ npm run dev
 - **Изменено:** `id` → `_id`
 - **Изменено:** `image` → `images[0]`
 - **Изменено:** `price` → `variants[0].price.current`
-- **Изменено:** `stock` → `variants[0].stock`
+- **Изменено:** наличие хранится в `variants[].availability`
 
 ### 3. Замена Fetch на Axios
 - Установлен axios

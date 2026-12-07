@@ -2,14 +2,18 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { getAdminSession, loginAdmin } from '@/lib/api';
+import { useAdminAuth } from '@/components/AuthProvider';
 
 export default function LoginPage() {
   const router = useRouter();
+  const { beginSessionCheck, markLoggedOut, markSessionUnverified } = useAdminAuth();
   const [formData, setFormData] = useState({
-    username: '',
+    login: '',
     password: '',
   });
-  const [error, setError] = useState('');
+  const [loginError, setLoginError] = useState('');
+  const [sessionError, setSessionError] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
@@ -23,18 +27,36 @@ export default function LoginPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    setError('');
+    setLoginError('');
+    setSessionError('');
 
-    // Простая проверка (в production использовать backend)
-    if (formData.username === 'admin' && formData.password === 'admin123') {
-      // Сохраняем токен в localStorage
-      localStorage.setItem('adminAuth', 'true');
-      router.push('/');
-    } else {
-      setError('Неверный логин или пароль');
+    try {
+      await loginAdmin(formData);
+    } catch (requestError) {
+      setLoginError(
+        requestError.response?.data?.message
+          || 'Не удалось войти. Проверьте логин и пароль и попробуйте снова.',
+      );
+      setLoading(false);
+      return;
     }
 
-    setLoading(false);
+    beginSessionCheck();
+
+    try {
+      await getAdminSession();
+      router.replace('/');
+    } catch (requestError) {
+      if (requestError.response?.status === 401 || requestError.response?.status === 403) {
+        markLoggedOut();
+        setSessionError('Вход выполнен, но сервер не подтвердил административную сессию. Повторите вход.');
+      } else {
+        markSessionUnverified();
+        setSessionError('Вход выполнен, но сейчас не удалось подтвердить административную сессию. Проверьте соединение и обновите страницу.');
+      }
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -49,25 +71,31 @@ export default function LoginPage() {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-6">
-            {error && (
+            {loginError && (
               <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
-                {error}
+                {loginError}
+              </div>
+            )}
+
+            {sessionError && (
+              <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
+                {sessionError}
               </div>
             )}
 
             <div>
-              <label htmlFor="username" className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="login" className="block text-sm font-medium text-gray-700 mb-2">
                 Логин
               </label>
               <input
                 type="text"
-                id="username"
-                name="username"
-                value={formData.username}
+                id="login"
+                name="login"
+                value={formData.login}
                 onChange={handleChange}
                 required
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 placeholder-gray-500"
-                placeholder="admin"
+                autoComplete="username"
               />
             </div>
 
@@ -82,6 +110,7 @@ export default function LoginPage() {
                 value={formData.password}
                 onChange={handleChange}
                 required
+                autoComplete="current-password"
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 placeholder-gray-500"
                 placeholder="••••••••"
               />
@@ -96,11 +125,6 @@ export default function LoginPage() {
             </button>
           </form>
 
-          <div className="mt-6 text-center text-sm text-gray-500">
-            <p>Тестовые данные:</p>
-            <p>Логин: <strong>admin</strong></p>
-            <p>Пароль: <strong>admin123</strong></p>
-          </div>
         </div>
       </div>
     </div>

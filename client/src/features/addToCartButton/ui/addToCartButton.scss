@@ -1,2 +1,29 @@
-.addToCartButton {
+.add-to-cart-actions {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+
+  > .product-item__button {
+    flex: 1;
+    min-width: 0;
+  }
+
+  > .product-item__button--remove {
+    flex: 0 0 48px;
+    width: 48px;
+    padding: 8px;
+    background: var(--color-border);
+    color: var(--color-text-secondary);
+
+    &:hover {
+      background: var(--color-error);
+      color: #fff;
+    }
+
+    &:disabled {
+      cursor: wait;
+      opacity: 0.7;
+    }
+  }
 }

@@ -3,49 +3,131 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useCart } from "@shared";
+
+import {
+  useCart,
+  useLocale,
+  useToast,
+  IconDeleteTrash,
+} from "@shared";
+import {
+  getCartItemPriceDetails,
+  getCartItemTotal,
+} from "@shared/lib/cartPricing";
+
+const REMOVE_ANIMATION_MS = 200;
+
+const getErrorMessage = (error, fallback) =>
+  error.response?.data?.message ||
+  error.message ||
+  fallback;
 
 const CartItem = ({ item }) => {
-  const { updateQuantity, removeFromCart } = useCart();
-  const [isRemoving, setIsRemoving] = useState(false);
+  const { updateQuantity, removeFromCart } =
+    useCart();
+  const { showError } = useToast();
+  const locale = useLocale();
+  const [isRemoving, setIsRemoving] =
+    useState(false);
 
-  const { id, name, slug, price, salePrice, image, quantity, stock, variant } = item;
+  const {
+    id,
+    variantId,
+    name,
+    slug,
+    image,
+    quantity,
+    variant,
+  } = item;
 
-  // Используем salePrice если есть, иначе price
-  const currentPrice = salePrice || price;
-  const subtotal = currentPrice * quantity;
+  const cartItem = {
+    ...item,
+    id: id || variantId,
+  };
+  const { currentPrice, oldPrice } = getCartItemPriceDetails(item);
+  const subtotal = getCartItemTotal(item);
+  const productLink = `/${locale}/product/${slug}`;
+  const canIncrement = Number.isSafeInteger(
+    quantity + 1,
+  );
+  const showUnitPrice =
+    oldPrice !== null || quantity > 1;
+  const confirmMessage = `Видалити "${name}" з кошика?`;
+
+  const changeQuantity = async (nextQuantity) => {
+    try {
+      await updateQuantity(
+        cartItem,
+        nextQuantity,
+      );
+    } catch (error) {
+      showError(
+        getErrorMessage(
+          error,
+          "Не удалось изменить количество",
+        ),
+      );
+    }
+  };
+
+  const removeItem = async () => {
+    try {
+      await removeFromCart(cartItem);
+      return true;
+    } catch (error) {
+      showError(
+        getErrorMessage(
+          error,
+          "Не удалось удалить товар",
+        ),
+      );
+      return false;
+    }
+  };
 
   const handleIncrement = () => {
-    if (quantity < stock) {
-      updateQuantity(id, quantity + 1);
+    if (canIncrement) {
+      changeQuantity(quantity + 1);
     }
   };
 
   const handleDecrement = () => {
-    if (quantity === 1) {
-      // Показываем confirm при удалении последнего товара
-      const confirmed = window.confirm(`Видалити "${name}" з кошика?`);
-      if (confirmed) {
-        removeFromCart(id);
-      }
-    } else {
-      updateQuantity(id, quantity - 1);
+    if (quantity > 1) {
+      changeQuantity(quantity - 1);
+      return;
+    }
+
+    if (window.confirm(confirmMessage)) {
+      removeItem();
     }
   };
 
   const handleRemove = () => {
-    const confirmed = window.confirm(`Видалити "${name}" з кошика?`);
-    if (confirmed) {
-      setIsRemoving(true);
-      setTimeout(() => {
-        removeFromCart(id);
-      }, 200);
+    if (!window.confirm(confirmMessage)) {
+      return;
     }
+
+    setIsRemoving(true);
+
+    setTimeout(async () => {
+      const isRemoved = await removeItem();
+
+      if (!isRemoved) {
+        setIsRemoving(false);
+      }
+    }, REMOVE_ANIMATION_MS);
   };
 
   return (
-    <div className={`cart-item ${isRemoving ? "cart-item--removing" : ""}`}>
-      <Link href={`/product/${slug}`} className="cart-item__image">
+    <div
+      className={`cart-item${
+        isRemoving ? " cart-item--removing" : ""
+      }`}
+    >
+      <Link
+        href={productLink}
+        className="cart-item__image"
+      >
         <Image
           src={image}
           alt={name}
@@ -56,18 +138,38 @@ const CartItem = ({ item }) => {
       </Link>
 
       <div className="cart-item__info">
-        <Link href={`/product/${slug}`} className="cart-item__name">
+        <Link
+          href={productLink}
+          className="cart-item__name"
+        >
           {name}
         </Link>
+
         {variant?.label && (
-          <p className="cart-item__variant">{variant.label}</p>
+          <p className="cart-item__variant">
+            {variant.label}
+          </p>
         )}
-        <div className="cart-item__price">
-          {salePrice && (
-            <span className="cart-item__price-old">{price} ₴</span>
-          )}
-          <span className="cart-item__price-current">{currentPrice} ₴</span>
-        </div>
+
+        {showUnitPrice && (
+          <div className="cart-item__price">
+            {oldPrice !== null && (
+              <span className="cart-item__price-old">
+                {oldPrice} ₴
+              </span>
+            )}
+
+            <span className="cart-item__price-current">
+              {currentPrice} ₴
+            </span>
+
+            {quantity > 1 && (
+              <span className="cart-item__price-multiplier">
+                × {quantity}
+              </span>
+            )}
+          </div>
+        )}
       </div>
 
       <div className="cart-item__quantity">
@@ -78,11 +180,15 @@ const CartItem = ({ item }) => {
         >
           −
         </button>
-        <span className="cart-item__quantity-value">{quantity}</span>
+
+        <span className="cart-item__quantity-value">
+          {quantity}
+        </span>
+
         <button
           className="cart-item__quantity-btn"
           onClick={handleIncrement}
-          disabled={quantity >= stock}
+          disabled={!canIncrement}
           aria-label="Збільшити кількість"
         >
           +
@@ -98,7 +204,7 @@ const CartItem = ({ item }) => {
         onClick={handleRemove}
         aria-label="Видалити товар"
       >
-        ×
+        <IconDeleteTrash />
       </button>
     </div>
   );

@@ -1,10 +1,8 @@
-import {
-  DogIcon,
-  CatIcon,
-  FishIcon,
-  PondIcon,
-  SaleIcon,
-} from "@shared";
+import DogIcon from "../../icons/catalog/DogIcon";
+import CatIcon from "../../icons/catalog/CatIcon";
+import FishIcon from "../../icons/catalog/FishIcon";
+import PondIcon from "../../icons/catalog/PondIcon";
+import SaleIcon from "../../icons/catalog/SaleIcon";
 
 export const mapCategoriesToMenu = (
   categories,
@@ -12,6 +10,8 @@ export const mapCategoriesToMenu = (
   const iconsMap = {
     dogs: <DogIcon />,
     cats: <CatIcon />,
+    aquarium: <FishIcon />,
+    pond: <PondIcon />,
   };
 
   const mapped = categories.map((cat) => ({

@@ -4,6 +4,10 @@ import { useRouter } from "next/navigation";
 
 import { authApi } from "../api/authApi";
 import { getApiError } from "../lib/getApiError";
+import {
+  completeAuthenticatedSession,
+  registerAndAuthenticate,
+} from "../lib/authSession";
 
 import {
   useAuth,
@@ -11,7 +15,6 @@ import {
   useModals,
   useToast,
   useTranslations,
-  MODALS,
 } from "@shared";
 
 export const useAuthActions = () => {
@@ -19,11 +22,15 @@ export const useAuthActions = () => {
 
   const { locale } = useTranslations();
 
-  const { checkAuth } = useAuth();
+  const {
+    setAuthenticatedUser,
+    setAnonymous,
+    setLogoutPending,
+  } = useAuth();
 
   const { mergeGuestCart } = useCart();
 
-  const { openModal, closeModal } = useModals();
+  const { closeModal } = useModals();
 
   const { showSuccess, showError } = useToast();
 
@@ -32,11 +39,11 @@ export const useAuthActions = () => {
       const response =
         await authApi.login(values);
 
-      await mergeGuestCart(response.cart || []);
-
-      await checkAuth();
-
-      closeModal();
+      await completeAuthenticatedSession(response, {
+        setAuthenticatedUser,
+        mergeGuestCart,
+        closeModal,
+      });
 
       router.push(`/${locale}/profile`);
 
@@ -57,13 +64,17 @@ export const useAuthActions = () => {
 
   const register = async (values) => {
     try {
-      const { confirmPassword, ...data } = values;
-
-      await authApi.register(data);
+      await registerAndAuthenticate(
+        (data) => authApi.register(data),
+        values,
+        {
+          setAuthenticatedUser,
+          mergeGuestCart,
+          closeModal,
+        },
+      );
 
       showSuccess("Акаунт успішно створено");
-
-      openModal(MODALS.LOGIN);
 
       return {
         success: true,
@@ -81,21 +92,22 @@ export const useAuthActions = () => {
   };
 
   const logout = async () => {
+    setLogoutPending(true);
+
     try {
       await authApi.logout();
-
-      await checkAuth();
-
-      router.push(`/${locale}`);
-
-      showSuccess("Ви вийшли з акаунта");
-
-      return true;
     } catch (error) {
+      setLogoutPending(false);
       showError(getApiError(error));
 
       return false;
     }
+
+    setAnonymous();
+    router.push(`/${locale}`);
+    showSuccess("Ви вийшли з акаунта");
+
+    return true;
   };
 
   //   const restorePassword = async (email) => {
@@ -105,8 +117,6 @@ export const useAuthActions = () => {
   //       });
 
   //       showSuccess("Лист відправлено");
-
-  //       openModal(MODALS.LOGIN);
 
   //       return {
   //         success: true,

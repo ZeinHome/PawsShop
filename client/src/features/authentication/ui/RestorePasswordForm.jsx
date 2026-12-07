@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  Formik,
-  Form,
-  Field,
-  ErrorMessage,
-} from "formik";
+import { Formik, Form } from "formik";
 
 import { restoreSchema } from "../lib/restoreSchema";
 
@@ -14,6 +9,13 @@ import {
   MODALS,
   AUTH_TABS,
 } from "@shared";
+
+import FloatingField from "./FloatingField";
+import AuthSubmitButton from "./AuthSubmitButton";
+
+const initialValues = {
+  email: "",
+};
 
 const RestorePasswordForm = () => {
   const { openModal } = useModals();
@@ -35,55 +37,52 @@ const RestorePasswordForm = () => {
 
   return (
     <div className="auth-form">
-      <h2 className="auth-form__title">
+      <h2
+        id="auth-title"
+        className="auth-form__title"
+      >
         Відновлення пароля
       </h2>
 
       <p className="auth-form__description">
-        Введіть email
+        Надішлемо посилання для відновлення на
+        вашу пошту
       </p>
 
       <Formik
-        initialValues={{
-          email: "",
-        }}
+        initialValues={initialValues}
         validationSchema={restoreSchema}
         onSubmit={handleSubmit}
       >
         {({ isSubmitting }) => (
-          <Form className="auth-form__form">
-            <div className="auth-form__field">
-              <label>Email</label>
+          <Form
+            className="auth-form__form"
+            noValidate
+          >
+            <FloatingField
+              name="email"
+              type="email"
+              label="Email"
+              autoComplete="email"
+              inputMode="email"
+            />
 
-              <Field
-                name="email"
-                type="email"
-                className="auth-form__input"
-              />
-
-              <ErrorMessage
-                name="email"
-                component="div"
-                className="auth-form__error"
-              />
-            </div>
-
-            <button
-              className="auth-form__submit"
-              disabled={isSubmitting}
+            <AuthSubmitButton
+              isSubmitting={isSubmitting}
+              loadingText="Надсилання..."
             >
               Надіслати
-            </button>
+            </AuthSubmitButton>
 
-            <div className="auth-form__links">
+            <p className="auth-form__switch">
               <button
                 type="button"
                 className="auth-form__link"
                 onClick={handleBack}
               >
-                Назад
+                ← Назад до входу
               </button>
-            </div>
+            </p>
           </Form>
         )}
       </Formik>

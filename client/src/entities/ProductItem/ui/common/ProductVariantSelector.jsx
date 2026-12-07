@@ -3,23 +3,30 @@
 import { useState, useEffect } from "react";
 
 const ProductVariantSelector = ({
-  variants,
+  variants = [],
   onChange,
 }) => {
-  const [activeId, setActiveId] = useState(
-    variants[0]?.sku,
+  const variantList = Array.isArray(variants) ? variants : [];
+  const firstAvailableVariant = variantList.find(
+    (variant) => variant.availability === "in_stock",
   );
+  const initialVariant = firstAvailableVariant || variantList[0];
+  const [activeId, setActiveId] = useState(initialVariant?.sku);
+  const activeVariant = variantList.find(
+    (variant) => (
+      variant.sku === activeId
+      && variant.availability === "in_stock"
+    ),
+  ) || initialVariant;
 
   useEffect(() => {
-    if (!variants?.length) return;
-
-    const firstVariant = variants[0];
-    setActiveId(firstVariant.sku);
-    onChange?.(firstVariant);
-  }, [variants, onChange]);
+    if (activeVariant) {
+      onChange?.(activeVariant);
+    }
+  }, [activeVariant, onChange]);
 
   const handleSelect = (variant) => {
-    if (variant.stock === 0) return;
+    if (variant.availability !== "in_stock") return;
 
     setActiveId(variant.sku);
     onChange?.(variant);
@@ -27,8 +34,8 @@ const ProductVariantSelector = ({
 
   return (
     <div className="product-item-variant-selector">
-      {variants.map((variant) => {
-        const isOutOfStock = variant.stock === 0;
+      {variantList.map((variant) => {
+        const isOutOfStock = variant.availability !== "in_stock";
 
         return (
           <button
@@ -36,7 +43,7 @@ const ProductVariantSelector = ({
             onClick={() => handleSelect(variant)}
             disabled={isOutOfStock}
             className={`product-item-variant-selector__item ${
-              activeId === variant.sku
+              activeVariant?.sku === variant.sku
                 ? "active"
                 : ""
             } ${isOutOfStock ? "out-of-stock" : ""}`}

@@ -1,10 +1,49 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { getAdminSession, logoutAdmin } from "@/lib/api";
+import { useAdminAuth } from "@/components/AuthProvider";
 
 export default function Sidebar() {
   const pathname = usePathname();
+  const router = useRouter();
+  const { status, markLoggedOut } = useAdminAuth();
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState("");
+
+  const handleLogout = async () => {
+    if (isLoggingOut) {
+      return;
+    }
+
+    setIsLoggingOut(true);
+    setLogoutError("");
+
+    try {
+      await logoutAdmin();
+      markLoggedOut();
+      router.replace("/login");
+    } catch {
+      try {
+        await getAdminSession();
+        setLogoutError("Не удалось выйти: административная сессия всё ещё активна.");
+      } catch (sessionError) {
+        if (sessionError.response?.status === 401 || sessionError.response?.status === 403) {
+          markLoggedOut();
+          router.replace("/login");
+          return;
+        }
+
+        setLogoutError(
+          "Не удалось подтвердить состояние сессии. Проверьте соединение и попробуйте снова.",
+        );
+      }
+    } finally {
+      setIsLoggingOut(false);
+    }
+  };
 
   const isActive = (path) => pathname === path;
 
@@ -74,6 +113,10 @@ export default function Sidebar() {
     },
   ];
 
+  if (pathname === "/login") {
+    return null;
+  }
+
   return (
     <aside className="fixed left-0 top-0 h-screen w-64 bg-gray-900 text-white flex flex-col">
       {/* Логотип */}
@@ -129,6 +172,23 @@ export default function Sidebar() {
 
       {/* Футер */}
       <div className="p-4 border-t border-gray-700">
+        {pathname !== "/login" && status === "authenticated" && (
+          <div className="mb-4">
+            {logoutError && (
+              <p className="mb-2 text-sm text-red-300" role="alert">
+                {logoutError}
+              </p>
+            )}
+            <button
+              type="button"
+              onClick={handleLogout}
+              disabled={isLoggingOut}
+              className="w-full rounded-lg px-4 py-2 text-left text-sm font-medium text-gray-300 transition-colors hover:bg-gray-800 hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {isLoggingOut ? "Выход..." : "Выйти"}
+            </button>
+          </div>
+        )}
         <p className="text-xs text-gray-400 text-center">
           © 2026 PawsShoop
         </p>

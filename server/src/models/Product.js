@@ -27,9 +27,15 @@ const VariantSchema = new mongoose.Schema(
       },
     },
 
+    availability: {
+      type: String,
+      enum: ["in_stock", "out_of_stock"],
+      required: true,
+    },
+
     stock: {
       type: Number,
-      default: 0,
+      // Legacy value retained for the explicit availability migration only.
     },
   },
   { _id: false },

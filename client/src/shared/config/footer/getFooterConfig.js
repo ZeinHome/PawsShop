@@ -1,17 +1,28 @@
+import {
+  IconInfo,
+  IconProfile,
+  IconMail,
+  IconSupport,
+  IconClock,
+  IconPhone,
+} from "@shared";
+
 export const getFooterConfig = (t) => [
   {
     id: "info",
     type: "info",
+    icon: <IconInfo />,
     title: t("footer.info"),
     items: [
       t("footer.news"),
-      t("footer.blog"),
+      // t("footer.blog"),
       t("footer.delivery"),
     ],
   },
   {
     id: "account",
     type: "account",
+    icon: <IconProfile />,
     title: t("footer.account"),
     items: [
       t("footer.profile"),
@@ -22,8 +33,8 @@ export const getFooterConfig = (t) => [
   {
     id: "email",
     type: "email",
+    icon: <IconMail />,
     title: t("footer.email"),
-    text: t("footer.emailText"),
     emails: [
       "zoomir1984@gmail.com",
       "info@zoocat-dog.com",
@@ -32,6 +43,7 @@ export const getFooterConfig = (t) => [
   {
     id: "support",
     type: "support",
+    icon: <IconSupport />,
     title: t("footer.support"),
     items: [
       t("footer.return"),
@@ -42,13 +54,18 @@ export const getFooterConfig = (t) => [
   {
     id: "work",
     type: "work",
+    icon: <IconClock />,
     title: t("footer.work"),
     text: t("footer.workTime"),
   },
   {
     id: "phone",
     type: "phone",
+    icon: <IconPhone />,
     title: t("footer.phones"),
-    items: ["+380985632615", "+380662274925"],
+    items: [
+      "+(098) 563-26-15",
+      "+(066) 227-49-25",
+    ],
   },
 ];

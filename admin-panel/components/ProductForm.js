@@ -23,12 +23,34 @@ export default function ProductForm({ product, onSubmit }) {
 
   const [variants, setVariants] = useState(
     product?.variants?.length > 0
-      ? product.variants
+      ? product.variants.map((variant) => {
+          if (
+            variant.availability === 'in_stock'
+            || variant.availability === 'out_of_stock'
+          ) {
+            return variant;
+          }
+
+          if (variant.availability !== undefined && variant.availability !== null) {
+            return variant;
+          }
+
+          if (typeof variant.stock === 'number' && Number.isFinite(variant.stock)) {
+            if (variant.stock > 0) {
+              return { ...variant, availability: 'in_stock' };
+            }
+            if (variant.stock === 0) {
+              return { ...variant, availability: 'out_of_stock' };
+            }
+          }
+
+          return variant;
+        })
       : [{
           label: '',
           sku: '',
           price: { current: '', old: '', currency: 'UAH' },
-          stock: 999,
+          availability: 'in_stock',
         }]
   );
 
@@ -256,7 +278,7 @@ export default function ProductForm({ product, onSubmit }) {
         label: '',
         sku: '',
         price: { current: '', old: '', currency: 'UAH' },
-        stock: 999, // По умолчанию "В наличии"
+        availability: 'in_stock',
       }
     ]);
   };
@@ -325,7 +347,9 @@ export default function ProductForm({ product, onSubmit }) {
             old: v.price.old ? Number(v.price.old) : null,
             currency: 'UAH',
           },
-          stock: Number(v.stock),
+          availability: v.availability,
+          // Keep the legacy value untouched until migration results are verified.
+          ...(v.stock !== undefined ? { stock: v.stock } : {}),
         })),
       };
 
@@ -841,13 +865,14 @@ export default function ProductForm({ product, onSubmit }) {
                     Наличие *
                   </label>
                   <select
-                    value={variant.stock}
-                    onChange={(e) => handleVariantChange(index, 'stock', e.target.value)}
+                    value={variant.availability || ''}
+                    onChange={(e) => handleVariantChange(index, 'availability', e.target.value)}
                     required
                     className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all text-gray-900 bg-white"
                   >
-                    <option value="999">✓ В наличии</option>
-                    <option value="0">✗ Нет в наличии</option>
+                    <option value="" disabled>Выберите наличие</option>
+                    <option value="in_stock">✓ В наличии</option>
+                    <option value="out_of_stock">✗ Нет в наличии</option>
                   </select>
                 </div>
               </div>

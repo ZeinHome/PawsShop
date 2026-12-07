@@ -76,7 +76,10 @@ npm start
   "description": "Описание товара",
   "price": 1000,
   "category": "Категория",
-  "stock": 10,
+  "variants": [{
+    "sku": "VARIANT-SKU",
+    "availability": "in_stock"
+  }],
   "image": "https://example.com/image.jpg"
 }
 ```

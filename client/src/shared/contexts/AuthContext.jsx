@@ -11,33 +11,63 @@ import {
 } from "react";
 
 import { authApi } from "@features/authentication";
+import { createAuthRequestSequence } from "@features/authentication/lib/authSession";
 
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
-
+  const [status, setStatus] = useState("checking");
   const [loading, setLoading] = useState(true);
+  const [logoutPending, setLogoutPending] = useState(false);
 
   const loginCallbacks = useRef([]);
+  const authRequestSequence = useRef(createAuthRequestSequence());
 
   const checkAuth = useCallback(async () => {
+    const requestSequence = authRequestSequence.current.next();
     try {
       const response = await authApi.getMe();
+      if (!authRequestSequence.current.isCurrent(requestSequence)) return;
 
       setUser(response.user);
+      setStatus("authenticated");
     } catch (error) {
-      if (error.response?.status !== 401) {
-        console.error("Auth check error:", error);
-      }
+      if (!authRequestSequence.current.isCurrent(requestSequence)) return;
 
-      setUser(null);
+      if (error.response?.status === 401) {
+        setUser(null);
+        setStatus("anonymous");
+      } else {
+        console.error("Auth check error:", error);
+        setStatus((currentStatus) => (
+          currentStatus === "checking" ? "unavailable" : currentStatus
+        ));
+      }
     } finally {
-      setLoading(false);
+      if (authRequestSequence.current.isCurrent(requestSequence)) {
+        setLoading(false);
+      }
     }
   }, []);
 
+  const setAuthenticatedUser = useCallback((authenticatedUser) => {
+    authRequestSequence.current.invalidate();
+    setUser(authenticatedUser);
+    setStatus("authenticated");
+    setLoading(false);
+  }, []);
+
+  const setAnonymous = useCallback(() => {
+    authRequestSequence.current.invalidate();
+    setUser(null);
+    setStatus("anonymous");
+    setLoading(false);
+  }, []);
+
   useEffect(() => {
+    // The initial session request synchronizes auth state with the server.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     checkAuth();
   }, [checkAuth]);
 
@@ -77,19 +107,25 @@ export const AuthProvider = ({ children }) => {
     () => ({
       user,
       setUser,
-
+      status,
       loading,
-
+      logoutPending,
+      setLogoutPending,
       checkAuth,
-
+      setAuthenticatedUser,
+      setAnonymous,
       registerOnLoginCallback,
-
       runLoginCallbacks,
     }),
     [
       user,
+      status,
       loading,
+      logoutPending,
+      setLogoutPending,
       checkAuth,
+      setAuthenticatedUser,
+      setAnonymous,
       registerOnLoginCallback,
       runLoginCallbacks,
     ],

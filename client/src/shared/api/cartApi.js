@@ -10,6 +10,14 @@ const cartApi = axios.create({
   },
 });
 
+export const toCartItemRequest = (item) => ({
+  productId: item?.productId,
+  quantity: item?.quantity,
+  variant: {
+    sku: item?.variant?.sku,
+  },
+});
+
 export const cartApiService = {
   // Получить корзину пользователя
   getCart: async () => {
@@ -19,7 +27,7 @@ export const cartApiService = {
 
   // Добавить товар в корзину
   addToCart: async (item) => {
-    const response = await cartApi.post("/", item);
+    const response = await cartApi.post("/", toCartItemRequest(item));
     return response.data.cart;
   },
 
@@ -42,8 +50,12 @@ export const cartApiService = {
   },
 
   // Синхронизация корзины (merge guest cart)
-  syncCart: async (items) => {
-    const response = await cartApi.post("/sync", { items });
+  syncCart: async (items, idempotencyKey) => {
+    const response = await cartApi.post(
+      "/sync",
+      { items: items.map(toCartItemRequest) },
+      { headers: { "Idempotency-Key": idempotencyKey } },
+    );
     return response.data.cart;
   },
 };
