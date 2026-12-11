@@ -14,6 +14,7 @@ import Image from "next/image";
 import ProductVariantSelector from "@entities/ProductItem/ui/common/ProductVariantSelector";
 import ProductPrice from "@entities/ProductItem/ui/common/ProductPrice";
 import AddToCartButton from "@features/addToCartButton";
+import ProductCharacteristics from "@widgets/ProductCharacteristics";
 import { ProductCounter } from "@shared";
 
 import { getProductDetailT } from "../productDetail.i18n";
@@ -23,83 +24,100 @@ import "swiper/css/navigation";
 import "swiper/css/thumbs";
 import "./ProductDetailView.scss";
 
-const HIDDEN_CHARACTERISTICS = ["brandSlug"];
-const LONG_TEXT_LIMIT = 100;
-
 /**
- * Разбирает описание на блоки: абзацы и список преимуществ (маркер "•").
- * Не зависит от языка и конкретных слов в тексте.
+ * Разбирает описание на блоки: абзацы и список преимуществ.
+ * Работает на любом языке и не зависит от конкретных слов.
+ *
+ * Список распознаётся в двух случаях:
+ *  1) строки начинаются с маркера (•, -, –, *, ·);
+ *  2) строка заканчивается на ":", а за ней идут короткие строки без точки в конце
+ *     (так бывает, когда маркеры потерялись при копировании текста).
  *
  * Лучший вариант на будущее — хранить описание в БД уже структурированным
  * (абзацы + массив преимуществ), тогда парсер не понадобится.
  */
+const BULLET_RE = /^[•·*\-–]\s*/;
+const SENTENCE_END_RE = /[.!?…]$/;
+const MAX_ITEM_LENGTH = 140;
+
+const isBullet = (line) => BULLET_RE.test(line);
+const isPlainItem = (line) =>
+  !SENTENCE_END_RE.test(line) &&
+  !line.endsWith(":") &&
+  line.length <= MAX_ITEM_LENGTH;
+const stripBullet = (line) =>
+  line.replace(BULLET_RE, "").trim();
+
 const parseDescription = (desc) => {
   if (!desc) return [];
 
-  const [head, ...bullets] = desc
-    .split("•")
-    .map((s) => s.trim());
-  const blocks = [];
+  // "•" внутри строки превращаем в отдельные строки
+  const lines = desc
+    .replace(/\s*•\s*/g, "\n• ")
+    .split(/\n+/)
+    .map((line) => line.trim())
+    .filter(Boolean);
 
-  const pushParagraphs = (text) => {
-    text
-      .split(/\n+/)
-      .map((p) => p.trim())
-      .filter(Boolean)
-      .forEach((p) =>
-        blocks.push({ type: "text", text: p }),
-      );
+  const blocks = [];
+  let i = 0;
+
+  const collectItems = (startIndex) => {
+    const items = [];
+    let j = startIndex;
+    while (
+      j < lines.length &&
+      (isBullet(lines[j]) ||
+        isPlainItem(lines[j]))
+    ) {
+      items.push(stripBullet(lines[j]));
+      j += 1;
+    }
+    return { items, next: j };
   };
 
-  // Нет маркеров — обычный текст
-  if (bullets.length === 0) {
-    pushParagraphs(head);
-    return blocks;
+  while (i < lines.length) {
+    const line = lines[i];
+
+    // Список без заголовка
+    if (isBullet(line)) {
+      const { items, next } = collectItems(i);
+      blocks.push({
+        type: "benefits",
+        title: null,
+        items,
+      });
+      i = next;
+      continue;
+    }
+
+    // Заголовок списка + элементы
+    if (
+      line.endsWith(":") &&
+      i + 1 < lines.length
+    ) {
+      const nextLine = lines[i + 1];
+      if (
+        isBullet(nextLine) ||
+        isPlainItem(nextLine)
+      ) {
+        const { items, next } = collectItems(
+          i + 1,
+        );
+        blocks.push({
+          type: "benefits",
+          title: line,
+          items,
+        });
+        i = next;
+        continue;
+      }
+    }
+
+    blocks.push({ type: "text", text: line });
+    i += 1;
   }
-
-  // Заголовок списка — последняя строка/фраза перед первым "•", оканчивающаяся на ":"
-  const titleMatch = head.match(
-    /^([\s\S]*?)([^.!?\n]+:)\s*$/,
-  );
-  const intro = titleMatch ? titleMatch[1] : head;
-  const listTitle = titleMatch
-    ? titleMatch[2].trim()
-    : null;
-  pushParagraphs(intro);
-
-  // В последнем пункте может «приклеиться» обычный текст после списка:
-  // отделяем его по переносу строки или по границе предложения.
-  const items = [...bullets];
-  let tail = "";
-  const last = items[items.length - 1];
-  const breakAt = last.search(
-    /\n|(?<=[.!?])\s+(?=[A-ZА-ЯІЇЄҐ])/,
-  );
-  if (breakAt > -1) {
-    items[items.length - 1] = last
-      .slice(0, breakAt)
-      .trim();
-    tail = last.slice(breakAt).trim();
-  }
-
-  blocks.push({
-    type: "benefits",
-    title: listTitle,
-    items: items.filter(Boolean),
-  });
-  if (tail) pushParagraphs(tail);
 
   return blocks;
-};
-
-const formatCharacteristic = (value) => {
-  if (Array.isArray(value))
-    return value.filter(Boolean).join(", ");
-  if (value && typeof value === "object")
-    return "";
-  return value === null || value === undefined
-    ? ""
-    : String(value);
 };
 
 const ProductDetailView = ({
@@ -140,85 +158,70 @@ const ProductDetailView = ({
     [description],
   );
 
-  const characteristicRows = useMemo(
-    () =>
-      Object.entries(characteristics || {})
-        .filter(
-          ([key]) =>
-            !HIDDEN_CHARACTERISTICS.includes(key),
-        )
-        .map(([key, value]) => ({
-          key,
-          label:
-            t.characteristicLabels[key] || key,
-          value: formatCharacteristic(value),
-        }))
-        .filter((row) => row.value),
-    [characteristics, t],
-  );
-
   const isInStock =
     activeVariant?.availability === "in_stock";
 
   return (
     <div className="product-detail">
       <div className="product-detail__gallery">
-        <Swiper
-          modules={[Navigation, Thumbs]}
-          navigation
-          thumbs={{
-            swiper:
-              thumbsSwiper &&
-              !thumbsSwiper.destroyed
-                ? thumbsSwiper
-                : null,
-          }}
-          className="product-detail__main-swiper"
-        >
-          {productImages.map((img, index) => (
-            <SwiperSlide key={index}>
-              <div className="product-detail__image">
-                <Image
-                  src={img}
-                  alt={t.photoAlt(
-                    title,
-                    index + 1,
-                  )}
-                  fill
-                  sizes="(max-width: 968px) 100vw, 560px"
-                  priority={index === 0}
-                />
-              </div>
-            </SwiperSlide>
-          ))}
-        </Swiper>
-
-        {productImages.length > 1 && (
+        <div className="product-detail__gallery-inner">
           <Swiper
-            modules={[Thumbs]}
-            onSwiper={setThumbsSwiper}
-            spaceBetween={10}
-            slidesPerView={4}
-            watchSlidesProgress
-            className="product-detail__thumbs-swiper"
+            modules={[Navigation, Thumbs]}
+            navigation
+            thumbs={{
+              swiper:
+                thumbsSwiper &&
+                !thumbsSwiper.destroyed
+                  ? thumbsSwiper
+                  : null,
+            }}
+            className="product-detail__main-swiper"
           >
             {productImages.map((img, index) => (
               <SwiperSlide key={index}>
-                <div className="product-detail__thumb">
+                <div className="product-detail__image">
                   <Image
                     src={img}
-                    alt={t.thumbAlt(
+                    alt={t.photoAlt(
                       title,
                       index + 1,
                     )}
                     fill
-                    sizes="120px"
+                    sizes="(max-width: 968px) 100vw, 560px"
+                    priority={index === 0}
                   />
                 </div>
               </SwiperSlide>
             ))}
           </Swiper>
-        )}
+
+          {productImages.length > 1 && (
+            <Swiper
+              modules={[Thumbs]}
+              onSwiper={setThumbsSwiper}
+              spaceBetween={10}
+              slidesPerView={4}
+              watchSlidesProgress
+              className="product-detail__thumbs-swiper"
+            >
+              {productImages.map((img, index) => (
+                <SwiperSlide key={index}>
+                  <div className="product-detail__thumb">
+                    <Image
+                      src={img}
+                      alt={t.thumbAlt(
+                        title,
+                        index + 1,
+                      )}
+                      fill
+                      sizes="120px"
+                    />
+                  </div>
+                </SwiperSlide>
+              ))}
+            </Swiper>
+          )}
+        </div>
       </div>
 
       <div className="product-detail__info">
@@ -304,38 +307,10 @@ const ProductDetailView = ({
         )}
       </div>
 
-      {characteristicRows.length > 0 && (
-        <section className="product-detail__characteristics">
-          <h2 className="product-detail__characteristics-title">
-            {t.characteristics}
-          </h2>
-          <dl className="product-detail__characteristics-list">
-            {characteristicRows.map(
-              ({ key, label, value }) => {
-                const isLongText =
-                  value.length > LONG_TEXT_LIMIT;
-                return (
-                  <div
-                    key={key}
-                    className={`product-detail__characteristic ${
-                      isLongText
-                        ? "product-detail__characteristic--full"
-                        : ""
-                    }`}
-                  >
-                    <dt className="product-detail__characteristic-label">
-                      {label}
-                    </dt>
-                    <dd className="product-detail__characteristic-value">
-                      {value}
-                    </dd>
-                  </div>
-                );
-              },
-            )}
-          </dl>
-        </section>
-      )}
+      <ProductCharacteristics
+        characteristics={characteristics}
+        t={t}
+      />
     </div>
   );
 };

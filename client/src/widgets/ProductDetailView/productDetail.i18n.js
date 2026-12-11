@@ -17,16 +17,38 @@ const get = (obj, path) =>
     .reduce((o, key) => o?.[key], obj);
 
 export const getProductDetailT = (locale) => {
-  const dict =
-    dictionaries[locale] ||
-    dictionaries[DEFAULT_LOCALE];
-  const fallback = dictionaries[DEFAULT_LOCALE];
+  const loc = dictionaries[locale]
+    ? locale
+    : DEFAULT_LOCALE;
 
-  // Ищет ключ в нужной локали, иначе берёт украинскую версию
-  const pick = (path) =>
-    get(dict, path) ??
-    get(fallback, path) ??
-    path;
+  // от более приоритетного к менее приоритетному
+  const sources = [
+    dictionaries[loc],
+    dictionaries[DEFAULT_LOCALE],
+  ];
+
+  const pick = (path) => {
+    for (const source of sources) {
+      const value = get(source, path);
+      if (typeof value === "string") return value;
+    }
+    return path;
+  };
+
+  // подписи характеристик: украинские как запасные, текущая локаль перекрывает
+  const characteristicLabels = [...sources]
+    .reverse()
+    .reduce(
+      (acc, source) => ({
+        ...acc,
+        ...(source?.product
+          ?.characteristicLabels || {}),
+        weight: pick("product.weight"),
+        dailyNorm: pick("product.dailyNorm"),
+        monthsShort: pick("product.monthsShort"),
+      }),
+      {},
+    );
 
   return {
     home: pick("breadcrumbs.home"),
@@ -47,11 +69,6 @@ export const getProductDetailT = (locale) => {
         title,
         n,
       }),
-    characteristicLabels: {
-      ...(fallback.product
-        ?.characteristicLabels || {}),
-      ...(dict.product?.characteristicLabels ||
-        {}),
-    },
+    characteristicLabels,
   };
 };
