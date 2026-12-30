@@ -16,12 +16,7 @@ import {
 import FloatingField from "./FloatingField";
 import AuthSubmitButton from "./AuthSubmitButton";
 
-const initialValues = {
-  email: "",
-  password: "",
-};
-
-const LoginForm = () => {
+const LoginForm = ({ email = "" }) => {
   const { t } = useTranslations();
   const [error, setError] = useState("");
   const { login } = useAuthActions();
@@ -70,11 +65,11 @@ const LoginForm = () => {
       )}
 
       <Formik
-        initialValues={initialValues}
+        initialValues={{ email, password: "" }}
         validationSchema={loginSchema}
         onSubmit={handleSubmit}
       >
-        {({ isSubmitting }) => (
+        {({ isSubmitting, values }) => (
           <Form
             className="auth-form__form"
             noValidate
@@ -98,7 +93,7 @@ const LoginForm = () => {
               type="button"
               className="auth-form__link auth-form__forgot"
               onClick={() =>
-                openTab(AUTH_TABS.RESTORE)
+                openModal(MODALS.AUTH, { tab: AUTH_TABS.RESTORE, email: values.email })
               }
             >
               {t("auth.login.forgot")}

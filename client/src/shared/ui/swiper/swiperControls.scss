@@ -4,6 +4,10 @@
   justify-content: flex-end !important;
   gap: 16px;
 
+  &:has(.swiper-pagination-lock) {
+    display: none;
+  }
+
   @include down($bp-desktop) {
     justify-content: center !important;
   }
@@ -11,14 +15,20 @@
   &__pagination {
     display: flex;
     align-items: flex-end;
-    max-width: 220px;
+    max-width: 206px;
+    min-width: 0;
     overflow: hidden;
     white-space: nowrap;
     position: relative;
+
+    @include down($bp-tablet) {
+      max-width: 132px;
+    }
   }
 }
 
 .swiper-btn {
+  flex: none;
   width: 65px;
   height: 25px;
   display: inline-flex;
@@ -36,7 +46,17 @@
     transition: fill 0.2s ease;
   }
 
-  &:hover {
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  @include down($bp-mobile) {
+    width: 54px;
+    height: 36px;
+  }
+
+  &:enabled:hover {
     border: 1px solid var(--color-border);
     background-color: var(--black);
 
@@ -52,7 +72,8 @@
 .swiper-pagination {
   &-circle {
     position: relative !important;
-    display: inline-flex !important;
+    display: inline-flex;
+    flex: none;
     align-items: center;
     width: max-content !important;
     transition: transform 0.3s ease;
@@ -61,13 +82,13 @@
   }
 
   &-bullet {
+    flex: none;
     width: 21px !important;
     height: 21px !important;
     border-radius: 1000px !important;
     border: 1px solid var(--color-primary);
     background: var(--white) !important;
-    margin: 0 !important;
-    margin-right: 16px !important;
+    margin: 0 16px 0 0 !important;
     opacity: 1 !important;
 
     &:last-child {
@@ -76,10 +97,6 @@
   }
 
   &-bullet-active {
-    background: linear-gradient(
-      105deg,
-      #3b82f6 0%,
-      #8b5cf6 100%
-    ) !important;
+    background: var(--color-primary) !important;
   }
 }

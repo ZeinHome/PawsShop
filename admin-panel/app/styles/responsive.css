@@ -1,0 +1,133 @@
+@media (max-width: 1150px) {
+  .charts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stat:nth-child(3) {
+    border-left: 0;
+  }
+  .stat:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+}
+@media (max-width: 960px) {
+  .shell + main {
+    margin: 0;
+    padding: 24px 20px 52px;
+  }
+  .shell > .rail {
+    display: none;
+  }
+  .mobile-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+  }
+  .mobile-bar .brand {
+    margin: 0;
+  }
+}
+@media (max-width: 760px), (min-width: 961px) and (max-width: 1110px) {
+  table,
+  tbody,
+  tr,
+  td {
+    display: block;
+  }
+  thead {
+    position: absolute;
+    clip-path: inset(100%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  tr {
+    padding: 12px 16px;
+  }
+  tr + tr {
+    border-top: 1px solid var(--line);
+  }
+  td {
+    border: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    text-align: right;
+    padding: 5px 0;
+  }
+  td[data-label]:before {
+    content: attr(data-label);
+    font-size: 13px;
+    color: var(--muted);
+    flex: none;
+  }
+  td:first-child {
+    text-align: left;
+    font-weight: 600;
+  }
+  td:last-child {
+    justify-content: flex-end;
+  }
+  td:last-child[data-label] {
+    justify-content: space-between;
+  }
+}
+@media (max-width: 640px) {
+  .filter-summary,
+  .search:has(+ .filter-summary) {
+    flex-basis: 100%;
+  }
+  .btn.filter-toggle {
+    display: inline-flex;
+  }
+  #product-filters[data-expanded="false"] {
+    display: none;
+  }
+  .icon-btn {
+    min-width: 44px;
+  }
+  :root {
+    --space: 16px;
+  }
+  .shell + main {
+    padding: 20px 12px 44px;
+  }
+  .fields,
+  .fields.three {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .btn,
+  .icon-btn,
+  .chip {
+    min-height: 44px;
+  }
+  input:not([type="file"]),
+  select,
+  textarea {
+    font-size: 16px;
+    min-height: 44px;
+  }
+  .stat {
+    padding: 14px 10px;
+  }
+  .stat .row {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .stat svg.lucide {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

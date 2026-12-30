@@ -253,6 +253,7 @@ const ProductDetailView = ({
         <div className="product-detail__buy">
           <ProductVariantSelector
             variants={variants}
+            activeVariant={activeVariant}
             onChange={setActiveVariant}
           />
 

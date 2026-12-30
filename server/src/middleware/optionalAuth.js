@@ -1,7 +1,8 @@
 const jwt = require("jsonwebtoken");
+const { isCurrentSession } = require("../lib/customerSession");
 
 // Опциональная авторизация - проверяет токен, если он есть, но не требует его
-module.exports = function optionalAuth(req, res, next) {
+module.exports = async function optionalAuth(req, res, next) {
   const cookies = req.cookies || {};
   const hasAccessCookie = Object.prototype.hasOwnProperty.call(cookies, "accessToken");
 
@@ -16,13 +17,8 @@ module.exports = function optionalAuth(req, res, next) {
   }
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || "your-secret-key");
-    if (
-      !decoded
-      || typeof decoded !== "object"
-      || typeof decoded.userId !== "string"
-      || !decoded.userId.trim()
-    ) {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    if (!(await isCurrentSession(decoded))) {
       return res.status(401).json({ message: "Неверный токен" });
     }
 

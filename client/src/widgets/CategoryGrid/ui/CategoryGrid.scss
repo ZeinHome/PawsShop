@@ -16,12 +16,6 @@ $card-themes: (
   --card-image-mobile: url("#{$catalog-images}/#{$name}-#{$theme}-mobile.webp");
 }
 
-@keyframes category-grid-pulse {
-  50% {
-    opacity: 0.5;
-  }
-}
-
 .category-margin {
   margin: 30px auto;
 
@@ -121,119 +115,16 @@ $card-themes: (
       font-size: 18px;
     }
   }
-
-  &__dropdown {
-    position: absolute;
-    top: calc(100% + 8px);
-    left: 0;
-    z-index: 30;
-    min-width: 100%;
-    margin: 0;
-    padding: 8px;
-    list-style: none;
-    border-radius: $r-card-desktop;
-    background-color: var(--color-card-2);
-    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.2);
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(-4px);
-    transition:
-      opacity 0.15s ease,
-      transform 0.15s ease,
-      visibility 0.15s;
-
-    &::before {
-      content: "";
-      position: absolute;
-      top: -10px;
-      right: 0;
-      left: 0;
-      height: 10px;
-    }
-
-    @include down($bp-mobile) {
-      display: none;
-    }
-  }
-
-  &__dropdown.is-open,
-  &__item:focus-within &__dropdown {
-    opacity: 1;
-    visibility: visible;
-    transform: none;
-  }
-
-  &__subitem {
-    display: block;
-    font-size: 20px;
-    padding: 10px 14px;
-    border-radius: $r-card-desktop;
-    color: var(--color-text-secondary);
-    font-family: $font-primary;
-    font-weight: $fw-medium;
-    text-decoration: none;
-    transition:
-      color 0.2s ease,
-      background-color 0.2s ease;
-
-    &:hover,
-    &:focus-visible {
-      outline: none;
-      color: var(--color-primary-hover);
-      background-color: var(--color-bg-secondary);
-    }
-  }
-
-  &__skeleton {
-    height: 100%;
-    border-radius: $card-radius;
-    background-color: var(--color-card-1);
-    animation: category-grid-pulse 1.2s
-      ease-in-out infinite;
-  }
-
-  &__error {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin: 12px 0;
-    color: var(--color-text-secondary);
-
-    p {
-      margin: 0;
-    }
-
-    button {
-      padding: 6px 10px;
-      border: 1px solid var(--color-border);
-      border-radius: 4px;
-      background: transparent;
-      color: inherit;
-      font: inherit;
-      cursor: pointer;
-
-      &:focus-visible {
-        outline: 2px solid
-          var(--color-primary-hover);
-        outline-offset: 2px;
-      }
-    }
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .category-grid {
-    &__link,
-    &__dropdown {
+    &__link {
       transition: none;
     }
 
     &__link:hover {
       transform: none;
-    }
-
-    &__skeleton {
-      animation: none;
     }
   }
 }

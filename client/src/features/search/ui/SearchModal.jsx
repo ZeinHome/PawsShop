@@ -1,4 +1,5 @@
 "use client";
+import { API_URL } from "@shared/api/baseUrl";
 
 import {
   useState,
@@ -42,10 +43,6 @@ const SearchModal = () => {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const API_URL =
-          process.env.NEXT_PUBLIC_API_URL ||
-          "http://localhost:5000/api";
-
         const res = await fetch(
           `${API_URL}/products`,
         );

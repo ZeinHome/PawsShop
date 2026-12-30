@@ -416,6 +416,24 @@ $error-ring: color-mix(
   }
 }
 
+.auth-form--restore {
+  .auth-form__submit { width: 100%; }
+  .auth-form__error-message { margin: 0; }
+}
+
+@media (max-height: 850px), (max-width: $bp-mobile) {
+  .modal-content.auth-modal:has(.auth-form--restore) {
+    max-height: 94dvh;
+    padding-block: 44px 20px;
+
+    .auth-modal__badge { display: none; }
+    .auth-form__title { font-size: 22px; }
+    .auth-form__description { margin-bottom: 16px; }
+    .auth-form__form { gap: 12px; }
+    .auth-form__link { font-size: 14px; }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .modal-content.auth-modal,
   .floating-field__error,

@@ -27,28 +27,62 @@
 .catalog-page {
   &__layout {
     display: grid;
-    grid-template-columns: 280px 1fr;
-    gap: 32px;
-
+    grid-template-columns: 284px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    gap: 18px 24px;
     margin-top: 24px;
 
-    @include down($bp-desktop) {
-      grid-template-columns: 1fr;
+    @include down($bp-tablet) {
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 14px 10px;
+      margin-top: 16px;
     }
   }
 
-  &__grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 24px;
+  &__toolbar {
+    grid-column: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
 
-    @include down($bp-desktop) {
-      grid-template-columns: repeat(2, 1fr);
+    strong {
+      padding-left: 4px;
+      font-weight: $fw-extrabold;
     }
+    @include down(700px) {
+      justify-content: flex-end;
+      p {
+        display: none;
+      }
+    }
+  }
 
+  &__results {
+    grid-column: 2;
+    min-width: 0;
     @include down($bp-tablet) {
-      grid-template-columns: 1fr;
+      grid-column: 1 / -1;
     }
+  }
+
+  &__no-results {
+    display: grid;
+    place-items: center;
+    text-align: center;
+    gap: 12px;
+    padding: 44px 16px;
+    border-radius: $r-tablet;
+    background: var(--color-card-2);
+    h2 {
+      font-size: 21px;
+    }
+  }
+
+  :is(button, select, summary):focus-visible {
+    outline: 3px solid var(--color-primary-hover);
+    outline-offset: 2px;
   }
 
   &__empty {

@@ -1,160 +1,78 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter, useParams } from "next/navigation";
+import Link from "next/link";
+import { useState, useEffect } from "react";
 import { orderApi } from "@shared/api/orderApi";
-import { Loader, useAuth } from "@shared";
-import ProfileLayout from "@widgets/ProfileLayout";
+import { IconPaw, useTranslations } from "@shared";
+import OrderCard from "./OrderCard";
 import styles from "./orders.module.scss";
 
-const OrdersPage = () => {
-  const router = useRouter();
-  const params = useParams();
-  const locale = params?.locale || "uk";
-  const { user, loading: authLoading } = useAuth();
-
-  const [orders, setOrders] = useState([]);
-  const [ordersLoading, setOrdersLoading] = useState(true);
+export default function OrdersPage() {
+  const { t, locale } = useTranslations();
+  const [orders, setOrders] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    if (authLoading) {
-      return;
-    }
-
-    if (!user) {
-      router.push(`/${locale}`);
-      return;
-    }
-
-    const fetchData = async () => {
-      try {
-        const ordersResponse = await orderApi.getUserOrders();
-        console.log("Orders response:", ordersResponse);
-        console.log("Orders array:", ordersResponse.orders);
-        setOrders(ordersResponse.orders || []);
-      } catch (error) {
-        console.error("Error fetching data:", error);
-        router.push(`/${locale}`);
-      } finally {
-        setOrdersLoading(false);
-      }
+    let current = true;
+    orderApi
+      .getUserOrders()
+      .then(({ orders }) => {
+        if (!Array.isArray(orders)) throw new Error("Invalid order list");
+        if (current) setOrders(orders);
+      })
+      .catch(() => {
+        if (current) setFailed(true);
+      });
+    return () => {
+      current = false;
     };
+  }, [attempt]);
 
-    fetchData();
-  }, [authLoading, user, router, locale]);
+  if (failed)
+    return (
+      <div className={`profile-panel ${styles.empty}`} role="alert">
+        <h2>{t("account.ordersFailed")}</h2>
+        <button
+          className="profile-action"
+          type="button"
+          onClick={() => {
+            setFailed(false);
+            setAttempt((n) => n + 1);
+          }}
+        >
+          {t("categoryMenu.retryLoadingCategories")}
+        </button>
+      </div>
+    );
 
-  if (authLoading || (user && ordersLoading)) {
-    return <Loader fullScreen />;
-  }
+  if (!orders)
+    return (
+      <div className="profile-loading" role="status">
+        {t("account.loadingOrders")}
+      </div>
+    );
 
-  if (!user) {
-    return null;
-  }
-
-  const getStatusText = (status) => {
-    const statusMap = {
-      pending: "В обработке",
-      processing: "Обрабатывается",
-      shipped: "Отправлен",
-      delivered: "Доставлен",
-      cancelled: "Отменен",
-    };
-    return statusMap[status] || status;
-  };
-
-  const getStatusClass = (status) => {
-    const classMap = {
-      pending: styles.statusPending,
-      processing: styles.statusProcessing,
-      shipped: styles.statusShipped,
-      delivered: styles.statusDelivered,
-      cancelled: styles.statusCancelled,
-    };
-    return classMap[status] || "";
-  };
+  if (!orders.length)
+    return (
+      <div className={`profile-panel ${styles.empty}`}>
+        <IconPaw />
+        <h2>{t("account.empty")}</h2>
+        <Link className="profile-action" href={`/${locale}/categories`}>
+          {t("account.shop")}
+        </Link>
+      </div>
+    );
 
   return (
-    <div className="profile-page section-margin">
-      <div className="container">
-        <h1 className="profile-page__title">Личный кабинет</h1>
-        <ProfileLayout user={user}>
-          <div className="profile-content">
-            <h2>Мои заказы</h2>
-
-            {orders.length === 0 ? (
-              <div className={styles.empty}>
-                <p>У вас пока нет заказов</p>
-                <button
-                  className={styles.shopButton}
-                  onClick={() => router.push(`/${locale}`)}
-                >
-                  Перейти к покупкам
-                </button>
-              </div>
-            ) : (
-              <div className={styles.ordersList}>
-                {orders.map((order) => (
-                  <div key={order._id} className={styles.orderCard}>
-                    <div className={styles.orderHeader}>
-                      <div className={styles.orderInfo}>
-                        <h3 className={styles.orderNumber}>
-                          Заказ #{order._id.slice(-8).toUpperCase()}
-                        </h3>
-                        <p className={styles.orderDate}>
-                          {new Date(order.createdAt).toLocaleDateString("ru-RU", {
-                            year: "numeric",
-                            month: "long",
-                            day: "numeric",
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
-                        </p>
-                      </div>
-                      <div className={`${styles.orderStatus} ${getStatusClass(order.status)}`}>
-                        {getStatusText(order.status)}
-                      </div>
-                    </div>
-
-                    <div className={styles.orderItems}>
-                      {order.items.map((item, index) => (
-                        <div key={index} className={styles.orderItem}>
-                          <div className={styles.itemInfo}>
-                            <span className={styles.itemName}>{item.title}</span>
-                            {item.variant && (
-                              <span className={styles.itemVariant}>
-                                {item.variant.size && `Размер: ${item.variant.size}`}
-                                {item.variant.size && item.variant.color && ' | '}
-                                {item.variant.color && `Цвет: ${item.variant.color}`}
-                              </span>
-                            )}
-                          </div>
-                          <div className={styles.itemQuantity}>
-                            {item.quantity} шт × {item.price} ₴
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-
-                    <div className={styles.orderFooter}>
-                      <div className={styles.shippingInfo}>
-                        <p><strong>Доставка:</strong> {order.shippingAddress.city}, {order.shippingAddress.address}</p>
-                        <p><strong>Получатель:</strong> {order.shippingAddress.fullName}</p>
-                        <p><strong>Телефон:</strong> {order.shippingAddress.phone}</p>
-                      </div>
-                      <div className={styles.orderTotal}>
-                        <span>Итого:</span>
-                        <strong>{order.total} ₴</strong>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </ProfileLayout>
-      </div>
-    </div>
+    <section className="profile-panel">
+      <h2>
+        {t("footer.orders")}{" "}
+        <span className={styles.count}>({orders.length})</span>
+      </h2>
+      {orders.map((order, i) => (
+        <OrderCard key={order._id} order={order} expanded={i === 0} />
+      ))}
+    </section>
   );
-};
-
-export default OrdersPage;
+}

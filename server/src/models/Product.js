@@ -53,6 +53,11 @@ const ProductSchema = new mongoose.Schema(
       type: String,
     },
 
+    isPopular: {
+      type: Boolean,
+      default: false,
+    },
+
     title: {
       ru: { type: String, required: true },
       uk: { type: String, required: true },

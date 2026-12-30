@@ -1,68 +1,95 @@
 .skeleton {
-  background: white;
-  border-radius: 12px;
-  padding: 1rem;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  animation: pulse 1.5s ease-in-out infinite;
+  display: grid;
+  justify-items: center;
+  gap: 24px;
+  padding: 18px;
+  border-radius: $r-card-desktop;
+  background: var(--color-card-2);
+
+  > div {
+    border-radius: 8px;
+    background: var(--color-text-secondary);
+    opacity: 0.1;
+    animation: pulse 1.4s ease-in-out infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
 }
 
 .image {
-  width: 100%;
-  height: 200px;
-  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.5s infinite;
-  border-radius: 8px;
-  margin-bottom: 1rem;
-}
-
-.content {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
+  width: min(100%, 262px);
+  aspect-ratio: 1;
 }
 
 .title {
-  height: 20px;
-  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.5s infinite;
-  border-radius: 4px;
-  width: 80%;
+  --line-step: 20px;
+  width: 100%;
+  height: 14px;
+  margin-block: 3px calc(3px + 2 * var(--line-step));
+  position: relative;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    top: var(--line-step);
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    background: inherit;
+  }
+
+  &::after {
+    top: calc(2 * var(--line-step));
+    width: 65%;
+  }
+}
+
+.variant {
+  width: 62%;
+  height: 32px;
 }
 
 .price {
-  height: 24px;
-  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.5s infinite;
-  border-radius: 4px;
   width: 40%;
+  height: 28px;
 }
 
 .button {
-  height: 40px;
-  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.5s infinite;
-  border-radius: 8px;
-  margin-top: 0.5rem;
+  width: 100%;
+  height: 48px;
 }
 
-@keyframes shimmer {
-  0% {
-    background-position: -200% 0;
+@include down($bp-mobile) {
+  .skeleton {
+    padding: 12px;
+    gap: 12px;
   }
-  100% {
-    background-position: 200% 0;
+
+  .title {
+    --line-step: 18px;
+    height: 12px;
+  }
+
+  .price {
+    height: 20px;
+    margin-block: 2px;
+
+    @include down(389px) {
+      margin-block: 11px;
+    }
+  }
+
+  .button {
+    height: 44px;
   }
 }
 
 @keyframes pulse {
-  0%, 100% {
-    opacity: 1;
-  }
   50% {
-    opacity: 0.8;
+    opacity: 0.18;
   }
 }

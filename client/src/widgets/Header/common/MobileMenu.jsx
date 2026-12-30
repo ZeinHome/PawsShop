@@ -9,7 +9,7 @@ import {
 
 import Link from "next/link";
 
-import { useModals } from "@shared";
+import { useModals, useTranslations } from "@shared";
 import IconCloseButton from "@shared/icons/IconCloseButton";
 
 export const MobileMenu = ({
@@ -19,9 +19,9 @@ export const MobileMenu = ({
   navItems,
   categoryMenu,
   triggerRef,
-  themeAction,
-  localeAction,
+  actions,
 }) => {
+  const { t } = useTranslations();
   const menuRef = useRef(null);
   const wasOpenRef = useRef(false);
 
@@ -175,23 +175,28 @@ export const MobileMenu = ({
 
         {isMobile && (
           <div className="mobile-menu__actions">
-            {[localeAction, themeAction].map(
-              (action) => (
+            {actions.map((action) => {
+              const label = t(`header.actions.${action.type}`);
+              return (
                 <button
                   key={action.type}
                   type="button"
                   className={`header__action header__action--${action.type} mobile-menu__action`}
-                  aria-label={
-                    action.type === "locale"
-                      ? "Переключить язык"
-                      : "Переключить тему"
-                  }
-                  onClick={action.onClick}
+                  aria-label={action.count > 0 ? `${label} (${action.count})` : label}
+                  onClick={() => {
+                    if (action.type === "wishlist") onClose();
+                    action.onClick();
+                  }}
                 >
                   {action.label}
+                  {action.count > 0 && (
+                    <span className="header__action-badge">
+                      {action.count}
+                    </span>
+                  )}
                 </button>
-              ),
-            )}
+              );
+            })}
           </div>
         )}
       </div>

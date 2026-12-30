@@ -1,208 +1,157 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useFilters } from "@shared/lib/hooks/useFilters";
+import { useRef, useSyncExternalStore } from "react";
+import { useTranslations } from "@shared";
 import {
-  useTranslations,
-  getCategoryMenuConfig,
-} from "@shared";
-import { getCategories } from "@shared/api/categoriesApi";
+  BrandOptions,
+  CategoryOptions,
+  FilterGroup,
+  Option,
+} from "./FilterOptions";
 
-const Filters = () => {
-  const { locale, t } = useTranslations();
-  const { get, setMany } = useFilters();
+const narrow = "(max-width: 968px)";
+function subscribe(listener) {
+  const media = window.matchMedia(narrow);
+  media.addEventListener("change", listener);
+  return () => media.removeEventListener("change", listener);
+}
 
-  const [categories, setCategories] = useState(
-    () => getCategoryMenuConfig([]),
-  );
-  const [isLoading, setIsLoading] =
-    useState(true);
-  const [hasError, setHasError] = useState(false);
-  const [retryCount, setRetryCount] = useState(0);
-
-  const activeCategory = get("category") || "all";
-  const activeSub = get("subcategory");
-  const sale = get("sale");
-  const availability = get("available") || "";
-
-  useEffect(() => {
-    let isCurrent = true;
-
-    const loadCategories = async () => {
-      setIsLoading(true);
-      setHasError(false);
-
-      try {
-        const data = await getCategories();
-        const mappedCategories =
-          getCategoryMenuConfig(data);
-
-        if (isCurrent) {
-          setCategories(mappedCategories);
-        }
-      } catch (error) {
-        if (isCurrent) {
-          console.error(error);
-          setHasError(true);
-        }
-      } finally {
-        if (isCurrent) {
-          setIsLoading(false);
-        }
-      }
-    };
-
-    loadCategories();
-
-    return () => {
-      isCurrent = false;
-    };
-  }, [retryCount]);
-
+function FilterIcon() {
   return (
-    <div className="filters">
-      <h3>{t("filters.categories")}</h3>
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+    >
+      <path d="M3 7h3m5 0h10M3 17h10m5 0h3" />
+      <circle cx="8.5" cy="7" r="2.5" />
+      <circle cx="15.5" cy="17" r="2.5" />
+    </svg>
+  );
+}
 
-      {/*  <label className="filters__availability-label">
-        <span>{t("filters.availability")}</span>
-        <select
-          className="filters__availability"
-          value={availability}
-          onChange={(event) =>
-            setMany({
-              available:
-                event.target.value || null,
-            })
-          }
-        >
-          <option value="">
-            {t("filters.availabilityAll")}
-          </option>
-          <option value="true">
-            {t("filters.inStock")}
-          </option>
-          <option value="false">
-            {t("filters.outOfStock")}
-          </option>
-        </select>
-      </label> */}
-
-      {isLoading && (
-        <p
-          className="filters__status"
-          role="status"
-          aria-live="polite"
-        >
-          {t("categoryMenu.loadingCategories")}
-        </p>
-      )}
-
-      {hasError && (
-        <div
-          className="filters__error"
-          role="alert"
-          aria-live="assertive"
-        >
-          <p>
-            {t(
-              "categoryMenu.categoriesLoadError",
-            )}
-          </p>
+export default function Filters({ model, children }) {
+  const { t } = useTranslations();
+  const { selected, setMany, reset, chips, options, results } = model;
+  const mobile = useSyncExternalStore(
+    subscribe,
+    () => window.matchMedia(narrow).matches,
+    () => false,
+  );
+  const dialog = useRef(null);
+  const close = () => dialog.current?.close();
+  const panel = (
+    <>
+      <div className="filters__heading">
+        <h2>
+          <FilterIcon />
+          {t("filters.title")}
+        </h2>
+        {mobile ? (
           <button
             type="button"
-            onClick={() =>
-              setRetryCount((count) => count + 1)
-            }
+            className="filters__close"
+            onClick={close}
+            aria-label={t("filters.close")}
           >
-            {t(
-              "categoryMenu.retryLoadingCategories",
-            )}
+            ×
           </button>
-        </div>
-      )}
-
-      <label>
-        <input
-          type="radio"
-          className="filters__radio"
-          checked={
-            activeCategory === "all" && !sale
-          }
-          onChange={() => {
-            setMany({
-              category: "all",
-              subcategory: null,
-              sale: null,
-            });
-          }}
-        />
-        {t("filters.all")}
-      </label>
-
-      {categories.map((cat) => {
-        const isSale = cat.type === "special";
-
-        return (
-          <div
-            className="filters__wrapper"
-            key={cat.key}
+        ) : (
+          <button
+            type="button"
+            className="filters__reset"
+            disabled={!chips.length && !selected.sort}
+            onClick={reset}
           >
-            <label>
-              <input
-                type="radio"
-                className="filters__radio"
-                checked={
-                  isSale
-                    ? sale === "true"
-                    : activeCategory === cat.key
-                }
-                onChange={() => {
-                  if (isSale) {
-                    setMany({
-                      sale: "true",
-                      category: null,
-                      subcategory: null,
-                    });
-                  } else {
-                    setMany({
-                      category: cat.key,
-                      subcategory: null,
-                      sale: null,
-                    });
-                  }
-                }}
-              />
-              {cat.label?.[locale]}
-            </label>
-
-            {!isSale &&
-              activeCategory === cat.key &&
-              cat.children.length > 0 && (
-                <div className="filters__sub">
-                  {cat.children.map((sub) => (
-                    <label key={sub.key}>
-                      <input
-                        type="radio"
-                        className="filters__radio"
-                        checked={
-                          activeSub === sub.key
-                        }
-                        onChange={() =>
-                          setMany({
-                            subcategory: sub.key,
-                          })
-                        }
-                      />
-                      {sub.label?.[locale]}
-                    </label>
-                  ))}
-                </div>
-              )}
-          </div>
-        );
-      })}
-    </div>
+            {t("filters.clear")}
+          </button>
+        )}
+      </div>
+      <div className="filters__scroll">
+        <CategoryOptions model={model} />
+        <FilterGroup title={t("filters.price") + ", ₴"}>{children}</FilterGroup>
+        <BrandOptions model={model} />
+        <FilterGroup title={t("filters.options")}>
+          <Option
+            label={t("filters.sale")}
+            name="sale"
+            checked={selected.sale}
+            onChange={() => setMany({ sale: selected.sale ? null : true })}
+          />
+          {(options.hasPopular || selected.popular) && (
+            <Option
+              label={t("catalog.popular")}
+              name="popular"
+              checked={selected.popular}
+              onChange={() =>
+                setMany({ popular: selected.popular ? null : true })
+              }
+            />
+          )}
+          <Option
+            label={t("filters.inStock")}
+            name="available"
+            checked={selected.available === "true"}
+            onChange={() =>
+              setMany({
+                available: selected.available === "true" ? null : true,
+              })
+            }
+          />
+        </FilterGroup>
+      </div>
+    </>
   );
-};
 
-export default Filters;
+  if (!mobile)
+    return (
+      <aside className="filters" aria-label={t("filters.title")}>
+        {panel}
+      </aside>
+    );
+
+  return (
+    <>
+      <button
+        type="button"
+        className="filters__trigger"
+        aria-haspopup="dialog"
+        onClick={() => dialog.current.showModal()}
+      >
+        <FilterIcon />
+        {t("filters.title")}
+        {chips.length > 0 && <span>{chips.length}</span>}
+      </button>
+      <dialog
+        className="filters"
+        ref={dialog}
+        aria-label={t("filters.title")}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) close();
+        }}
+      >
+        <div className="filters__sheet">
+          {panel}
+          <div className="filters__actions">
+            <button
+              type="button"
+              className="filters__reset"
+              disabled={!chips.length && !selected.sort}
+              onClick={reset}
+            >
+              {t("filters.clear")}
+            </button>
+            <button type="button" className="filters__show" onClick={close}>
+              {t("filters.show")} ({results.length})
+            </button>
+          </div>
+        </div>
+      </dialog>
+    </>
+  );
+}

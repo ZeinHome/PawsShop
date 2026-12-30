@@ -2,12 +2,17 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
   margin-bottom: 20px;
 
-  @include down($bp-tablet) {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
+  @include down($bp-mobile) {
+    margin-bottom: 14px;
+    gap: 8px;
+
+    .section-title {
+      font-size: clamp(26px, 8vw, 34px);
+    }
   }
 }
 
@@ -24,42 +29,54 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 8px 16px;
+    min-height: 46px;
+    padding: 8px 15px 8px 20px;
+    border: 1px solid color-mix(in srgb, var(--color-text-primary) 20%, transparent);
+    border-radius: $r-desktop;
     background-color: var(--color-bg);
-    border-radius: 10px;
+    color: var(--color-text-primary);
+    font-family: var(--font-primary), system-ui, sans-serif;
+    font-size: 18px;
+    font-weight: $fw-bold;
+    line-height: 1.2;
+    transition: background-color 0.18s, border-color 0.18s;
 
-    @include down($bp-tablet) {
-      padding: 8px 12px;
+    @include down($bp-mobile) {
+      gap: 5px;
+      min-height: 44px;
+      padding-inline: 15px 10px;
+      font-size: 16px;
     }
 
-    svg {
-      fill: var(--color-text-primary);
-      transform: translateY(2px);
-      transition:
-        transform 0.3s ease,
-        fill 0.3s ease;
+    &:focus-visible {
+      outline: 3px solid var(--color-accent-orange);
+      outline-offset: 3px;
     }
 
-    &:hover {
-      path {
-        fill: var(--color-primary-hover);
+    @media (hover: hover) {
+      &:hover {
+        border-color: var(--color-accent-orange);
+        background-color: var(--color-bg-light);
       }
 
-      .section-title__text {
-        color: var(--color-primary-hover);
+      @media (prefers-reduced-motion: no-preference) {
+        &:hover svg {
+          transform: translateX(2px);
+        }
       }
+    }
+
+    &:active {
+      background-color: var(--color-bg);
+      border-color: var(--color-accent-orange);
     }
   }
 
-  &__text {
-    font-size: 24px;
-    font-weight: $fw-bold;
-    color: var(--color-text-primary);
-    line-height: 1;
-    transition: color 0.3s ease;
-
-    @include down($bp-tablet) {
-      font-size: 18px;
-    }
+  &__arrow {
+    flex: none;
+    width: 1.1em;
+    height: 1.1em;
+    color: var(--color-accent-orange);
+    transition: transform 0.18s ease;
   }
 }

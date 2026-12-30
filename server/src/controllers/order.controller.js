@@ -4,6 +4,7 @@ const Order = require("../models/Order");
 const Cart = require("../models/Cart");
 const Product = require("../models/Product");
 const getVariantPrice = require("../lib/variantPrice");
+const { pendingNotification } = require("../lib/telegram/orderNotifications");
 
 const PAYMENT_METHODS = ["card", "cash", "online"];
 const DELIVERY_METHODS = ["novaPoshta", "ukrPoshta", "pickup"];
@@ -132,7 +133,7 @@ const clearOrderCartSafely = async (order, userId) => {
         $set: { items: [] },
         $inc: { syncRevision: 1 },
       },
-      { new: true, runValidators: true },
+      { returnDocument: "after", runValidators: true },
     );
 
     if (clearedCart) {
@@ -341,6 +342,7 @@ exports.createOrder = async (req, res) => {
       && cartSnapshotRevision >= 0;
 
     const order = new Order({
+      telegramDelivery: pendingNotification(),
       userId: userId || undefined,
       isGuest,
       idempotencyOwner,
@@ -394,24 +396,10 @@ exports.createOrder = async (req, res) => {
 exports.getUserOrders = async (req, res) => {
   try {
     const userId = req.userId;
-    console.log("getUserOrders called for userId:", userId);
-
-    // Проверим все заказы в базе
-    const allOrders = await Order.find({});
-    console.log("Total orders in DB:", allOrders.length);
-    console.log("All orders:", allOrders.map(o => ({
-      _id: o._id,
-      userId: o.userId,
-      isGuest: o.isGuest,
-      total: o.total,
-      createdAt: o.createdAt
-    })));
 
     const orders = await Order.find({ userId })
       .sort({ createdAt: -1 })
       .populate("items.productId");
-
-    console.log("Found orders for user:", orders.length);
 
     res.json({ orders });
   } catch (error) {

@@ -1,68 +1,87 @@
 "use client";
 
-import { useSearchParams, useParams } from 'next/navigation';
-import styles from './page.module.scss';
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { IconPaw, useAuth, useTranslations } from "@shared";
+import styles from "./page.module.scss";
 
-export default function OrderSuccessPage() {
-  const searchParams = useSearchParams();
-  const params = useParams();
-  const locale = params.locale || "uk";
-  const orderId = searchParams.get('orderId');
-  const total = searchParams.get('total');
+function PackageIcon() {
+  return (
+    <div className={styles.package} aria-hidden="true">
+      <svg viewBox="0 0 112 96" fill="none" strokeLinejoin="round">
+        <path d="M14 28 52 9l38 19v42L52 89 14 70Z" fill="var(--color-accent-orange)" />
+        <path d="M14 28 52 9l38 19-38 19Z" fill="var(--color-text-primary)" opacity=".32" />
+        <path d="M52 47 90 28v42L52 89Z" fill="var(--color-bg)" opacity=".16" />
+        <path d="M33 18.5 71 37.5v15" stroke="var(--color-bg)" strokeWidth="8" />
+        <path
+          d="M14 28 52 9l38 19v42L52 89 14 70Zm0 0 38 19 38-19M52 47v42"
+          stroke="var(--color-bg)"
+          strokeWidth="3"
+        />
+        <circle cx="86" cy="71" r="21" fill="var(--color-success)" stroke="var(--color-card-2)" strokeWidth="4" />
+        <path d="m78 71 5 5 11-11" stroke="var(--color-bg)" strokeWidth="4" strokeLinecap="round" />
+      </svg>
+      <IconPaw />
+    </div>
+  );
+}
+
+function OrderDetails({ orderId, total }) {
+  const { locale, t } = useTranslations();
+  const amount = total?.trim() ? Number(total) : NaN;
+  const showTotal = Number.isFinite(amount) && amount >= 0;
 
   return (
-    <div className={styles.container}>
-      <div className={styles.successCard}>
-        <div className={styles.iconWrapper}>
-          <svg
-            className={styles.checkIcon}
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M5 13l4 4L19 7"
-            />
-          </svg>
-        </div>
-
-        <h1 className={styles.title}>Заказ успешно оформлен!</h1>
-
-        <p className={styles.description}>
-          Спасибо за ваш заказ. Мы отправили подтверждение на вашу электронную почту.
-        </p>
-
-        {orderId && (
-          <div className={styles.orderInfo}>
-            <div className={styles.orderDetail}>
-              <span className={styles.label}>Номер заказа:</span>
-              <span className={styles.value}>#{orderId.slice(-8).toUpperCase()}</span>
-            </div>
-            {total && (
-              <div className={styles.orderDetail}>
-                <span className={styles.label}>Итого:</span>
-                <span className={styles.value}>{parseFloat(total).toFixed(2)} грн</span>
-              </div>
-            )}
-          </div>
-        )}
-
-        <div className={styles.info}>
-          <p>Наш менеджер свяжется с вами в ближайшее время для подтверждения заказа.</p>
-        </div>
-
-        <div className={styles.actions}>
-          <a href={`/${locale}`} className={styles.primaryButton}>
-            Продолжить покупки
-          </a>
-          <a href={`/${locale}/profile`} className={styles.secondaryButton}>
-            Мои заказы
-          </a>
-        </div>
+    <dl className={styles.details}>
+      <div>
+        <dt>{t("orderSuccess.number")}</dt>
+        <dd>#{orderId.slice(-8).toUpperCase()}</dd>
       </div>
+      {showTotal && (
+        <div>
+          <dt>{t("account.total")}</dt>
+          <dd>
+            {amount.toLocaleString(locale === "uk" ? "uk-UA" : "ru-UA", {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            })} ₴
+          </dd>
+        </div>
+      )}
+    </dl>
+  );
+}
+
+export default function OrderSuccessPage() {
+  const params = useSearchParams();
+  const { locale, t } = useTranslations();
+  const { user } = useAuth();
+  const orderId = params.get("orderId")?.trim();
+
+  return (
+    <div className={styles.page}>
+      <section className={styles.card} aria-labelledby="confirmation-heading">
+        {orderId && <PackageIcon />}
+        <h1 id="confirmation-heading">
+          {t(orderId ? "checkout.success" : "orderSuccess.missing")}
+        </h1>
+        {orderId && (
+          <>
+            <p>{t("orderSuccess.nextStep")}</p>
+            <OrderDetails orderId={orderId} total={params.get("total")} />
+          </>
+        )}
+        <div className={styles.actions}>
+          <Link href={`/${locale}/categories`} className={styles.primary}>
+            {t("checkout.continue")}
+          </Link>
+          {user && (
+            <Link href={`/${locale}/profile/orders`} className={styles.secondary}>
+              {t("orderSuccess.orders")}
+            </Link>
+          )}
+        </div>
+      </section>
     </div>
   );
 }

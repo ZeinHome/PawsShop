@@ -1,6 +1,7 @@
 const jwt = require("jsonwebtoken");
+const { isCurrentSession } = require("../lib/customerSession");
 
-const userAuth = (req, res, next) => {
+const userAuth = async (req, res, next) => {
   try {
     // Получаем токен из cookie
     const token = req.cookies.accessToken;
@@ -10,7 +11,10 @@ const userAuth = (req, res, next) => {
     }
 
     // Проверяем токен
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || "your-secret-key");
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    if (!(await isCurrentSession(decoded))) {
+      return res.status(401).json({ message: "Сессия завершена" });
+    }
 
     // Добавляем данные пользователя в request
     req.userId = decoded.userId;

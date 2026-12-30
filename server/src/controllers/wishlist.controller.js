@@ -4,7 +4,7 @@ const Product = require("../models/Product");
 // Получить список избранного
 exports.getWishlist = async (req, res) => {
   try {
-    const userId = req.user.id;
+    const userId = req.userId;
 
     let wishlist = await Wishlist.findOne({ userId }).populate("products");
 
@@ -22,7 +22,7 @@ exports.getWishlist = async (req, res) => {
 // Добавить товар в избранное
 exports.addToWishlist = async (req, res) => {
   try {
-    const userId = req.user.id;
+    const userId = req.userId;
     const { productId } = req.body;
 
     if (!productId) {
@@ -58,7 +58,7 @@ exports.addToWishlist = async (req, res) => {
 // Удалить товар из избранного
 exports.removeFromWishlist = async (req, res) => {
   try {
-    const userId = req.user.id;
+    const userId = req.userId;
     const { productId } = req.params;
 
     const wishlist = await Wishlist.findOne({ userId });
@@ -83,7 +83,7 @@ exports.removeFromWishlist = async (req, res) => {
 // Проверить, есть ли товар в избранном
 exports.checkInWishlist = async (req, res) => {
   try {
-    const userId = req.user.id;
+    const userId = req.userId;
     const { productId } = req.params;
 
     const wishlist = await Wishlist.findOne({ userId });
@@ -106,7 +106,7 @@ exports.checkInWishlist = async (req, res) => {
 // Синхронизация избранного (для гостей после авторизации)
 exports.syncWishlist = async (req, res) => {
   try {
-    const userId = req.user.id;
+    const userId = req.userId;
     const { productIds } = req.body;
 
     if (!Array.isArray(productIds)) {

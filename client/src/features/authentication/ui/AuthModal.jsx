@@ -46,13 +46,13 @@ const AuthModal = () => {
         </div>
 
         {currentTab === AUTH_TABS.LOGIN && (
-          <LoginForm />
+          <LoginForm email={modal.data?.email} />
         )}
         {currentTab === AUTH_TABS.REGISTER && (
           <RegisterForm />
         )}
         {currentTab === AUTH_TABS.RESTORE && (
-          <RestorePasswordForm />
+          <RestorePasswordForm email={modal.data?.email} />
         )}
       </div>
     </div>

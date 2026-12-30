@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: pawsshop-api
+    runtime: node
+    region: frankfurt
+    plan: free
+    autoDeployTrigger: "off"
+    buildCommand: npm ci --workspace server --omit=dev --no-fund
+    startCommand: npm run start --workspace server
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: MONGO_URI
+        sync: false
+      - key: CLIENT_ORIGIN
+        sync: false
+      - key: ADMIN_ORIGIN
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: ADMIN_ACCESS_TOKEN_SECRET
+        generateValue: true
+      - key: ADMIN_REFRESH_TOKEN_SECRET
+        generateValue: true

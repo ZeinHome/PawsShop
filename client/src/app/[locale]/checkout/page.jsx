@@ -1,10 +1,15 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { Formik, Form, Field, ErrorMessage } from "formik";
-import * as Yup from "yup";
-import { useRouter, useParams } from "next/navigation";
-import { useCart, orderApi, useToast } from "@shared";
+import { useEffect, useRef, useState } from "react";
+import { Formik, Form, useFormikContext } from "formik";
+import {
+  checkoutSchema,
+  getCheckoutValues,
+  getShippingAddress,
+} from "@features/checkout/model/checkoutForm";
+import ContactFields from "@features/checkout/ui/ContactFields";
+import { useRouter } from "next/navigation";
+import { useAuth, useCart, orderApi, useToast, useTranslations, IconPaw } from "@shared";
 import {
   getCartItemPriceDetails,
   getCartItemPriceKey,
@@ -43,29 +48,39 @@ const createCheckoutFingerprint = async (orderData) => {
     throw new Error("Secure checkout fingerprinting is unavailable");
   }
 
-  const items = orderData.items.map((item) => ({
-    productId: typeof item.productId === "string"
-      ? item.productId.toLowerCase()
-      : item.productId ?? null,
-    sku: typeof item.variant?.sku === "string"
-      ? item.variant.sku.trim()
-      : item.variant?.sku ?? null,
-    quantity: item.quantity ?? null,
-  })).sort((left, right) => {
-    const leftValue = JSON.stringify(left);
-    const rightValue = JSON.stringify(right);
-    return leftValue < rightValue ? -1 : leftValue > rightValue ? 1 : 0;
-  });
-  const shippingAddress = Object.fromEntries(CHECKOUT_ADDRESS_FIELDS.map((field) => {
-    const value = orderData.shippingAddress?.[field];
-    return [field, typeof value === "string" ? value.trim() : value ?? null];
-  }));
+  const items = orderData.items
+    .map((item) => ({
+      productId:
+        typeof item.productId === "string"
+          ? item.productId.toLowerCase()
+          : (item.productId ?? null),
+      sku:
+        typeof item.variant?.sku === "string"
+          ? item.variant.sku.trim()
+          : (item.variant?.sku ?? null),
+      quantity: item.quantity ?? null,
+    }))
+    .sort((left, right) => {
+      const leftValue = JSON.stringify(left);
+      const rightValue = JSON.stringify(right);
+      return leftValue < rightValue ? -1 : leftValue > rightValue ? 1 : 0;
+    });
+  const shippingAddress = Object.fromEntries(
+    CHECKOUT_ADDRESS_FIELDS.map((field) => {
+      const value = orderData.shippingAddress?.[field];
+      return [
+        field,
+        typeof value === "string" ? value.trim() : (value ?? null),
+      ];
+    }),
+  );
   const payload = JSON.stringify({
     items,
     shippingAddress,
-    paymentMethod: typeof orderData.paymentMethod === "string"
-      ? orderData.paymentMethod.trim()
-      : orderData.paymentMethod ?? null,
+    paymentMethod:
+      typeof orderData.paymentMethod === "string"
+        ? orderData.paymentMethod.trim()
+        : (orderData.paymentMethod ?? null),
   });
   const digest = await globalThis.crypto.subtle.digest(
     "SHA-256",
@@ -84,17 +99,15 @@ const loadCheckoutAttempt = () => {
 
     const attempt = JSON.parse(stored);
     if (
-      typeof attempt.fingerprint === "string"
-      && CHECKOUT_TOKEN_PATTERN.test(attempt.idempotencyKey)
-      && CHECKOUT_TOKEN_PATTERN.test(attempt.guestOrderToken)
+      typeof attempt.fingerprint === "string" &&
+      CHECKOUT_TOKEN_PATTERN.test(attempt.idempotencyKey) &&
+      CHECKOUT_TOKEN_PATTERN.test(attempt.guestOrderToken)
     ) {
       return attempt;
     }
 
     sessionStorage.removeItem(CHECKOUT_ATTEMPT_STORAGE_KEY);
-  } catch (error) {
-    console.error("Could not read the saved checkout attempt:", error);
-  }
+  } catch (error) {}
 
   return null;
 };
@@ -109,99 +122,45 @@ const saveCheckoutAttempt = (attempt) => {
         guestOrderToken: attempt.guestOrderToken,
       }),
     );
-  } catch (error) {
-    console.error("Could not persist the checkout attempt:", error);
-  }
+  } catch (error) {}
 };
 
 const clearCheckoutAttempt = () => {
   try {
     sessionStorage.removeItem(CHECKOUT_ATTEMPT_STORAGE_KEY);
-  } catch (error) {
-    console.error("Could not clear the completed checkout attempt:", error);
-  }
+  } catch (error) {}
 };
 
-const CheckoutSchema = Yup.object().shape({
-  firstName: Yup.string()
-    .min(2, "Мінімум 2 символи")
-    .required("Введіть ім'я"),
-  lastName: Yup.string()
-    .min(2, "Мінімум 2 символи")
-    .required("Введіть прізвище"),
-  email: Yup.string()
-    .email("Невірний формат email")
-    .required("Введіть email"),
-  phone: Yup.string()
-    .matches(/^[\d\s\+\-\(\)]+$/, "Невірний формат телефону")
-    .min(10, "Мінімум 10 цифр")
-    .required("Введіть номер телефону"),
-  deliveryMethod: Yup.string()
-    .oneOf(["novaPoshta", "ukrPoshta", "pickup"], "Оберіть спосіб доставки")
-    .required("Оберіть спосіб доставки"),
-  city: Yup.string().when("deliveryMethod", {
-    is: (val) => val === "novaPoshta" || val === "ukrPoshta",
-    then: (schema) => schema.min(2, "Мінімум 2 символи").required("Введіть місто"),
-    otherwise: (schema) => schema.notRequired(),
-  }),
-  novaPoshtaWarehouse: Yup.string().when("deliveryMethod", {
-    is: "novaPoshta",
-    then: (schema) => schema.min(1, "Введіть відділення").required("Введіть відділення Нової Пошти"),
-    otherwise: (schema) => schema.notRequired(),
-  }),
-  ukrPoshtaWarehouse: Yup.string().when("deliveryMethod", {
-    is: "ukrPoshta",
-    then: (schema) => schema.min(1, "Введіть відділення").required("Введіть відділення Укрпошти"),
-    otherwise: (schema) => schema.notRequired(),
-  }),
-  pickupAddress: Yup.object().when("deliveryMethod", {
-    is: "pickup",
-    then: (schema) => schema.required("Оберіть адресу магазину"),
-    otherwise: (schema) => schema.notRequired(),
-  }),
-  paymentMethod: Yup.string()
-    .oneOf(["card", "cash"], "Оберіть спосіб оплати")
-    .required("Оберіть спосіб оплати"),
-});
+function FocusInvalidField() {
+  const { isSubmitting, submitCount, isValid } = useFormikContext();
+  const lastSubmit = useRef(0);
+  useEffect(() => {
+    if (isSubmitting || lastSubmit.current === submitCount) return;
+    lastSubmit.current = submitCount;
+    if (!isValid)
+      document
+        .querySelector('.checkout [aria-describedby$="-error"]:enabled')
+        ?.focus();
+  }, [isSubmitting, submitCount, isValid]);
+  return null;
+}
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const params = useParams();
-  const locale = params.locale || "uk";
-  const {
-    items,
-    completeCheckout,
-    activeOwnerId,
-  } = useCart();
-  const { showSuccess, showError, showWarning } = useToast();
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { t, locale } = useTranslations();
+  const { user, status } = useAuth();
+  const { items, isCartLoading, completeCheckout, activeOwnerId } = useCart();
+  const [orderPlaced, setOrderPlaced] = useState(false);
+  const { showError, showWarning } = useToast();
   const [priceOverrides, setPriceOverrides] = useState({});
   const checkoutAttemptRef = useRef(null);
 
   const shipping = 0; // Безкоштовна доставка
 
-  const initialValues = {
-    firstName: "",
-    lastName: "",
-    email: "",
-    phone: "",
-    deliveryMethod: "",
-    city: "",
-    novaPoshtaWarehouse: "",
-    ukrPoshtaWarehouse: "",
-    pickupAddress: null,
-    paymentMethod: "",
-    comment: "",
-  };
-
-  const handleSubmit = async (values, { setSubmitting }) => {
+  const handleSubmit = async (values) => {
     const checkoutOwnerId = activeOwnerId;
-    console.log("handleSubmit called with values:", values);
-    setIsSubmitting(true);
 
     try {
-      console.log("Items in cart:", items);
-
       // Подготовка данных заказа
       const orderData = {
         items: items.map((item) => {
@@ -219,29 +178,10 @@ export default function CheckoutPage() {
             variant: item.variant,
           };
         }),
-        shippingAddress: {
-          fullName: `${values.firstName} ${values.lastName}`,
-          phone: values.phone,
-          email: values.email || "",
-          deliveryMethod: values.deliveryMethod,
-          city: values.deliveryMethod === "pickup" && values.pickupAddress
-            ? values.pickupAddress.city
-            : values.city || "",
-          // Адрес зависит от метода доставки
-          address: values.deliveryMethod === "novaPoshta"
-            ? `Нова Пошта: ${values.novaPoshtaWarehouse}`
-            : values.deliveryMethod === "ukrPoshta"
-            ? `Укрпошта: ${values.ukrPoshtaWarehouse}`
-            : values.deliveryMethod === "pickup" && values.pickupAddress
-            ? `Самовивіз: ${values.pickupAddress.city}, ${values.pickupAddress.address}`
-            : "",
-          comment: values.comment || "",
-        },
+        shippingAddress: getShippingAddress(values),
         paymentMethod: values.paymentMethod,
         total: getCartTotalPrice(items, priceOverrides) + shipping,
       };
-
-      console.log("Order data prepared:", orderData);
 
       const fingerprint = await createCheckoutFingerprint(orderData);
       let checkoutAttempt = checkoutAttemptRef.current || loadCheckoutAttempt();
@@ -263,8 +203,6 @@ export default function CheckoutPage() {
         guestOrderToken: checkoutAttempt.guestOrderToken,
       });
 
-      console.log("Order created:", response);
-
       const localCartStatus = completeCheckout({
         serverCart: response.cartCleanup?.cart,
         expectedItems: orderData.items,
@@ -274,13 +212,11 @@ export default function CheckoutPage() {
         "server-cart-applied",
         "guest-cart-cleared",
       ].includes(localCartStatus);
-      const cleanupNeedsAttention = [
-        "conflict",
-        "failed",
-        "mismatch",
-        "not-attempted",
-      ].includes(response.cartCleanup?.status)
-        || [
+      const cleanupNeedsAttention =
+        ["conflict", "failed", "mismatch", "not-attempted"].includes(
+          response.cartCleanup?.status,
+        ) ||
+        [
           "cart-changed",
           "not-cleared",
           "owner-changed",
@@ -288,11 +224,7 @@ export default function CheckoutPage() {
         ].includes(localCartStatus);
 
       if (cleanupNeedsAttention) {
-        showWarning(
-          "Заказ сохранен. Корзина не была очищена автоматически; повторно оформлять заказ не нужно. Проверьте корзину перед следующим заказом.",
-        );
-      } else {
-        showSuccess("Заказ успешно оформлен!");
+        showWarning(t("checkout.cartWarning"));
       }
 
       if (checkoutStateApplied && !cleanupNeedsAttention) {
@@ -301,15 +233,17 @@ export default function CheckoutPage() {
       }
 
       // Перенаправление на страницу успеха с данными заказа
-      router.push(`/${locale}/order-success?orderId=${response.orderId}&total=${response.order.total}`);
+      setOrderPlaced(true);
+      router.push(
+        `/${locale}/order-success?orderId=${response.orderId}&total=${response.order.total}`,
+      );
     } catch (error) {
-      console.error("Checkout error:", error);
-
       // Обработка различных типов ошибок
       if (error.response?.data?.code === "PRICE_CHANGED") {
         const quotes = error.response.data.priceQuotes;
         const nextPriceOverrides = {};
-        let validQuotes = Array.isArray(quotes) && quotes.length === items.length;
+        let validQuotes =
+          Array.isArray(quotes) && quotes.length === items.length;
 
         if (validQuotes) {
           for (const quote of quotes) {
@@ -318,12 +252,9 @@ export default function CheckoutPage() {
               variant: { sku: quote.sku },
             });
             if (
-              !key
-              || !Number.isFinite(quote.currentPrice)
-              || (
-                quote.oldPrice !== null
-                && !Number.isFinite(quote.oldPrice)
-              )
+              !key ||
+              !Number.isFinite(quote.currentPrice) ||
+              (quote.oldPrice !== null && !Number.isFinite(quote.oldPrice))
             ) {
               validQuotes = false;
               break;
@@ -336,21 +267,21 @@ export default function CheckoutPage() {
           }
         }
 
-        const allItemsQuoted = validQuotes && items.every((item) => {
-          const key = getCartItemPriceKey(item);
-          return key && Object.hasOwn(nextPriceOverrides, key);
-        });
+        const allItemsQuoted =
+          validQuotes &&
+          items.every((item) => {
+            const key = getCartItemPriceKey(item);
+            return key && Object.hasOwn(nextPriceOverrides, key);
+          });
 
         if (allItemsQuoted) {
           setPriceOverrides(nextPriceOverrides);
-          showWarning(
-            "Ціна одного або кількох товарів змінилася. Перевірте оновлену суму та повторно підтвердьте замовлення.",
-          );
+          showWarning(t("checkout.priceChanged"));
         } else {
-          showError("Не вдалося отримати актуальні ціни. Оновіть сторінку та перевірте кошик.");
+          showError(t("checkout.priceFailed"));
         }
       } else if (error.authRefreshFailed || error.response?.status === 401) {
-        showError("Сеанс истек или недействителен. Войдите снова, чтобы оформить заказ.");
+        showError(t("checkout.expired"));
         setTimeout(() => {
           router.push(`/${locale}/login`);
         }, 2000);
@@ -359,37 +290,45 @@ export default function CheckoutPage() {
         const message = error.response.data?.message;
 
         if (status === 400) {
-          showWarning(message || "Проверьте правильность заполнения формы");
+          showWarning(message || t("checkout.checkForm"));
         } else if (status >= 500) {
-          showError("Ошибка сервера. Попробуйте позже");
+          showError(t("checkout.serverError"));
         } else {
-          showError(message || "Ошибка при оформлении заказа");
+          showError(message || t("checkout.failed"));
         }
       } else if (error.request) {
         // Ошибка соединения
-        showError("Ошибка соединения. Проверьте интернет");
+        showError(t("checkout.connection"));
       } else {
-        showError("Произошла ошибка. Попробуйте еще раз");
+        showError(t("checkout.failed"));
       }
-    } finally {
-      setIsSubmitting(false);
-      setSubmitting(false);
     }
   };
 
-  if (items.length === 0) {
+  if (orderPlaced || (isCartLoading && !items.length)) {
     return (
-      <div className="checkout-empty">
-        <div className="checkout-empty__content">
-          <h1 className="checkout-empty__title">Кошик порожній</h1>
-          <p className="checkout-empty__text">
-            Додайте товари до кошика, щоб оформити замовлення
-          </p>
+      <div className="checkout container">
+        <div className="checkout__empty" role="status">
+          <IconPaw />
+          <p>{t(orderPlaced ? "checkout.success" : "checkout.loading")}</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!items.length) {
+    return (
+      <div className="checkout container">
+        <div className="checkout__empty">
+          <IconPaw />
+          <h1 className="section-title">{t("checkout.empty")}</h1>
+          <p>{t("checkout.emptyHint")}</p>
           <button
-            onClick={() => router.push("/")}
-            className="checkout-empty__button"
+            type="button"
+            className="checkout__submit"
+            onClick={() => router.push(`/${locale}`)}
           >
-            Повернутися до покупок
+            {t("checkout.continue")}
           </button>
         </div>
       </div>
@@ -397,162 +336,38 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="checkout">
-      <div className="checkout__container">
-        <h1 className="checkout__title">Оформлення замовлення</h1>
-
-        <Formik
-          initialValues={initialValues}
-          validationSchema={CheckoutSchema}
-          onSubmit={handleSubmit}
-          validateOnChange={true}
-          validateOnBlur={true}
-        >
-          {({ errors, touched, values, setFieldValue }) => (
-            <Form className="checkout__form">
-              <div className="checkout__content">
-                <div className="checkout__main">
-                  {/* Contact Information */}
-                  <div className="checkout__section">
-                    <h2 className="checkout__section-title">
-                      Контактна інформація
-                    </h2>
-
-                    <div className="delivery-form__row">
-                      <div className="delivery-form__field">
-                        <label htmlFor="firstName" className="delivery-form__label">
-                          Ім'я <span className="delivery-form__required">*</span>
-                        </label>
-                        <Field
-                          type="text"
-                          name="firstName"
-                          id="firstName"
-                          className={`delivery-form__input ${
-                            errors.firstName && touched.firstName
-                              ? "delivery-form__input--error"
-                              : ""
-                          }`}
-                          placeholder="Іван"
-                        />
-                        <ErrorMessage
-                          name="firstName"
-                          component="div"
-                          className="delivery-form__error"
-                        />
-                      </div>
-
-                      <div className="delivery-form__field">
-                        <label htmlFor="lastName" className="delivery-form__label">
-                          Прізвище <span className="delivery-form__required">*</span>
-                        </label>
-                        <Field
-                          type="text"
-                          name="lastName"
-                          id="lastName"
-                          className={`delivery-form__input ${
-                            errors.lastName && touched.lastName
-                              ? "delivery-form__input--error"
-                              : ""
-                          }`}
-                          placeholder="Іваненко"
-                        />
-                        <ErrorMessage
-                          name="lastName"
-                          component="div"
-                          className="delivery-form__error"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="delivery-form__field">
-                      <label htmlFor="email" className="delivery-form__label">
-                        Email <span className="delivery-form__required">*</span>
-                      </label>
-                      <Field
-                        type="email"
-                        name="email"
-                        id="email"
-                        className={`delivery-form__input ${
-                          errors.email && touched.email
-                            ? "delivery-form__input--error"
-                            : ""
-                        }`}
-                        placeholder="example@mail.com"
-                      />
-                      <ErrorMessage
-                        name="email"
-                        component="div"
-                        className="delivery-form__error"
-                      />
-                    </div>
-
-                    <div className="delivery-form__field">
-                      <label htmlFor="phone" className="delivery-form__label">
-                        Телефон <span className="delivery-form__required">*</span>
-                      </label>
-                      <Field
-                        type="tel"
-                        name="phone"
-                        id="phone"
-                        className={`delivery-form__input ${
-                          errors.phone && touched.phone
-                            ? "delivery-form__input--error"
-                            : ""
-                        }`}
-                        placeholder="+380 XX XXX XX XX"
-                      />
-                      <ErrorMessage
-                        name="phone"
-                        component="div"
-                        className="delivery-form__error"
-                      />
-                    </div>
-
-                    <div className="delivery-form__field">
-                      <label htmlFor="comment" className="delivery-form__label">
-                        Коментар до замовлення
-                      </label>
-                      <Field
-                        as="textarea"
-                        name="comment"
-                        id="comment"
-                        className="delivery-form__input delivery-form__textarea"
-                        placeholder="Додаткова інформація про замовлення"
-                        rows="3"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Delivery Methods */}
-                  <div className="checkout__section">
-                    <DeliveryMethods values={values} setFieldValue={setFieldValue} />
-                  </div>
-
-                  {/* Payment Methods */}
-                  <div className="checkout__section">
-                    <PaymentMethods />
-                  </div>
-                </div>
-
-                <div className="checkout__sidebar">
-                  <OrderSummary
-                    shipping={shipping}
-                    priceOverrides={priceOverrides}
-                  />
-
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="checkout__submit"
-                  >
-                    {isSubmitting ? "Оформлення..." : "Оформити замовлення"}
-                  </button>
-                </div>
-              </div>
-            </Form>
-          )}
-        </Formik>
-      </div>
+    <div className="checkout container">
+      <h1 className="section-title">{t("checkout.title")}</h1>
+      <Formik
+        key={activeOwnerId}
+        initialValues={getCheckoutValues(status === "authenticated" ? user : null)}
+        validationSchema={checkoutSchema}
+        onSubmit={handleSubmit}
+      >
+        {({ isSubmitting }) => (
+          <Form className="checkout__content" noValidate>
+            <FocusInvalidField />
+            <fieldset className="checkout__main" disabled={isSubmitting}>
+              <ContactFields />
+              <DeliveryMethods />
+              <PaymentMethods />
+            </fieldset>
+            <aside className="checkout__sidebar">
+              <OrderSummary
+                shipping={shipping}
+                priceOverrides={priceOverrides}
+              />
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="checkout__submit"
+              >
+                {t(isSubmitting ? "checkout.submitting" : "checkout.submit")}
+              </button>
+            </aside>
+          </Form>
+        )}
+      </Formik>
     </div>
   );
 }

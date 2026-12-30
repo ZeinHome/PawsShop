@@ -609,6 +609,9 @@ export const CartProvider = ({ children }) => {
 
   const value = {
     items: visibleItems,
+    isCartLoading: authLoading || (
+      authStatus === "authenticated" && (!isLoaded || ownerId !== activeOwnerId)
+    ),
     addToCart,
     removeFromCart,
     updateQuantity,

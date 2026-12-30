@@ -12,3 +12,4 @@ export { loginSchema } from "./lib/loginSchema";
 export { registerSchema } from "./lib/registerSchema";
 export { restoreSchema } from "./lib/restoreSchema";
 export { getApiError } from "./lib/getApiError";
+export { changePasswordSchema } from "./lib/changePasswordSchema";

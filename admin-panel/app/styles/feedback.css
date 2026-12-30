@@ -1,0 +1,49 @@
+.notice,
+.empty {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: var(--radius);
+  padding: 16px;
+  overflow-wrap: anywhere;
+}
+.notice {
+  color: #89211b;
+  background: #fff1ee;
+  flex-wrap: wrap;
+}
+.notice span {
+  flex: 1;
+  min-width: 140px;
+}
+.empty {
+  color: var(--muted);
+  justify-content: center;
+  text-align: center;
+  padding-block: 40px;
+}
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: #0b262574;
+  z-index: 40;
+}
+.modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(720px, calc(100% - 24px));
+  max-height: 90dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-shadow: var(--shadow);
+  z-index: 41;
+}
+.modal.compact {
+  width: min(440px, calc(100% - 24px));
+}
+.rail.drawer {
+  z-index: 41;
+  width: min(300px, 88vw);
+}

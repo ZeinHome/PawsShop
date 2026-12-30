@@ -2,10 +2,11 @@
 
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { AUTH_TABS, MODALS, useModals } from "@shared";
+import { AUTH_TABS, MODALS, useLocale, useModals } from "@shared";
 
 export default function LoginPage() {
   const router = useRouter();
+  const locale = useLocale();
   const { modal, setModal } = useModals();
   const authModalWasOpen = useRef(false);
 
@@ -21,9 +22,9 @@ export default function LoginPage() {
       authModalWasOpen.current = true;
     } else if (authModalWasOpen.current) {
       authModalWasOpen.current = false;
-      router.push("/");
+      router.push(`/${locale}`);
     }
-  }, [modal.type, router]);
+  }, [modal.type, router, locale]);
 
   return (
     <div style={{ minHeight: "80vh" }} />

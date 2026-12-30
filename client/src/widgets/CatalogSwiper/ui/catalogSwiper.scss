@@ -2,7 +2,42 @@
   margin-bottom: 24px;
   overflow: hidden;
 
+  .swiper-slide {
+    height: auto;
+  }
+
+  .product-item {
+    height: 100%;
+  }
+
   @include down($bp-tablet) {
     margin-bottom: 12px;
+  }
+}
+
+.catalog-swiper__skeleton {
+  // Та же ширина карточек и зазор, что у SwiperWrapper и CatalogSlides.
+  --slides: 2;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% + 16px) / var(--slides) - 16px);
+  gap: 16px;
+  overflow: hidden;
+  padding-bottom: 49px;
+
+  @media (min-width: 768px) {
+    --slides: 2.6;
+  }
+
+  @media (min-width: 1300px) {
+    --slides: 4;
+  }
+
+  @include down($bp-tablet) {
+    padding-bottom: 37px;
+  }
+
+  @include down($bp-mobile) {
+    padding-bottom: 48px;
   }
 }

@@ -1,0 +1,144 @@
+.badge {
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  padding: 4px 9px;
+  background: var(--paper);
+  border-radius: 99px;
+}
+.badge:before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 100%;
+  background: currentColor;
+}
+[data-tone="pending"] {
+  background: #fff1d6;
+  color: #844b04;
+}
+[data-tone="processing"] {
+  background: #e0efff;
+  color: #215890;
+}
+[data-tone="shipped"] {
+  background: #efebff;
+  color: #624697;
+}
+[data-tone="delivered"] {
+  background: var(--tint);
+  color: #116349;
+}
+[data-tone="cancelled"] {
+  background: #ffebe9;
+  color: #9b302b;
+}
+.chip {
+  padding: 6px 11px;
+  font-size: 13px;
+  min-height: 36px;
+}
+.chip[aria-pressed="true"],
+.chip.active {
+  background: var(--tint);
+  border-color: #93c7b1;
+  color: var(--hover);
+}
+.chip svg.lucide {
+  width: 15px;
+}
+.photo {
+  width: 52px;
+  height: 52px;
+  flex: none;
+  object-fit: contain;
+  background: var(--paper);
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.table-wrap {
+  overflow: auto;
+  border-radius: inherit;
+}
+table {
+  width: 100%;
+  text-align: left;
+  border-collapse: collapse;
+}
+th,
+td {
+  padding: 14px 16px;
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+}
+th {
+  background: #edf2f0;
+  color: #465d58;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+td {
+  border-top: 1px solid var(--line);
+}
+tbody tr:hover {
+  background: #f8fbfa;
+}
+.pager {
+  padding: 14px 16px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+.pager select {
+  width: auto;
+}
+.stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+}
+.stat {
+  padding: var(--space);
+  min-width: 0;
+}
+.stat + .stat {
+  border-left: 1px solid var(--line);
+}
+.stat:hover {
+  background: var(--paper);
+}
+.stat strong {
+  display: block;
+  margin-top: 12px;
+  font-size: clamp(21px, 2vw, 30px);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+.stat svg.lucide {
+  width: 16px;
+  color: var(--accent);
+}
+.charts {
+  grid-template-columns: minmax(0, 1.65fr) minmax(290px, 1fr);
+  gap: var(--space);
+}
+.chart {
+  height: 234px;
+  min-width: 0;
+  margin-top: 20px;
+}
+.track {
+  height: 6px;
+  background: var(--paper);
+  border-radius: 6px;
+  overflow: hidden;
+  margin-top: 7px;
+}
+.track div {
+  background: var(--accent);
+  height: 100%;
+  border-radius: 6px;
+}

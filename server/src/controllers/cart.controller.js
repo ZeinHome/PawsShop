@@ -153,7 +153,7 @@ const saveCartRevision = async (cart, items, syncOperation) => {
   return Cart.findOneAndUpdate(
     filter,
     update,
-    { new: true, runValidators: true },
+    { returnDocument: "after", runValidators: true },
   );
 };
 

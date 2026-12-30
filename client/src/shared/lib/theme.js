@@ -1,3 +1,5 @@
+export const DEFAULT_THEME = "dark";
+
 export const getSystemTheme = () => {
   if (
     window.matchMedia(
@@ -21,13 +23,22 @@ export const applyTheme = (theme) => {
 };
 
 export const saveTheme = (theme) => {
-  localStorage.setItem("theme", theme);
+  try {
+    localStorage.setItem("theme", theme);
+  } catch {
+    // Если браузер блокирует хранилище, тема действует до перезагрузки.
+  }
 };
 
 export const getSavedTheme = () => {
-  return (
-    localStorage.getItem("theme") || "system"
-  );
+  if (typeof window === "undefined") return DEFAULT_THEME;
+
+  try {
+    const saved = localStorage.getItem("theme");
+    return ["light", "dark", "system"].includes(saved) ? saved : DEFAULT_THEME;
+  } catch {
+    return DEFAULT_THEME;
+  }
 };
 
 export const toggleThemeValue = (theme) => {

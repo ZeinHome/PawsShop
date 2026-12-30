@@ -14,7 +14,6 @@ import ProductItem from "@entities/ProductItem";
 
 import {
   BREAKPOINTS,
-  updatePaginationPosition,
   SwiperControls,
   SectionTitle,
 } from "@shared";
@@ -28,53 +27,9 @@ const CatalogSwiper = ({
   linkText,
   products = [],
   showLink = true,
+  preferSale = false,
 }) => {
-  const prevRef = useRef(null);
-  const nextRef = useRef(null);
-  const paginationRef = useRef(null);
-
-  const [swiper, setSwiper] = useState(null);
-
-  const renderProduct = useCallback(
-    (product) => (
-      <ProductItem product={product} />
-    ),
-    [],
-  );
-
-  const handleSlideChange = useCallback(
-    (swiper) => {
-      updatePaginationPosition(
-        swiper,
-        paginationRef.current,
-        BREAKPOINTS,
-      );
-    },
-    [],
-  );
-
-  const handleBreakpoint = useCallback(
-    (swiper) => {
-      requestAnimationFrame(() => {
-        updatePaginationPosition(
-          swiper,
-          paginationRef.current,
-          BREAKPOINTS,
-        );
-      });
-    },
-    [],
-  );
-
-  useSwiperControls({
-    swiper,
-    prevRef,
-    nextRef,
-    paginationRef,
-    updatePaginationPosition,
-    BREAKPOINTS,
-  });
-
+  if (!products.length) return null;
   return (
     <section className="catalog-swiper__section section-margin">
       <SectionTitle
@@ -83,13 +38,38 @@ const CatalogSwiper = ({
         linkText={linkText}
         showLink={showLink}
       />
+      <CatalogSlides products={products} preferSale={preferSale} />
+    </section>
+  );
+};
 
+export const CatalogSlides = ({ products, preferSale = false }) => {
+  const prevRef = useRef(null);
+  const nextRef = useRef(null);
+  const paginationRef = useRef(null);
+
+  const [swiper, setSwiper] = useState(null);
+
+  const renderProduct = useCallback(
+    (product) => (
+      <ProductItem product={product} preferSale={preferSale} />
+    ),
+    [preferSale],
+  );
+
+  useSwiperControls({
+    swiper,
+    prevRef,
+    nextRef,
+    paginationRef,
+  });
+
+  return (
+    <>
       <SwiperWrapper
         items={products}
         className="catalog-swiper"
         onSwiper={setSwiper}
-        onSlideChange={handleSlideChange}
-        onBreakpoint={handleBreakpoint}
         breakpoints={{
           [BREAKPOINTS.tablet]: {
             slidesPerView: 2.6,
@@ -106,7 +86,7 @@ const CatalogSwiper = ({
         nextRef={nextRef}
         paginationRef={paginationRef}
       />
-    </section>
+    </>
   );
 };
 

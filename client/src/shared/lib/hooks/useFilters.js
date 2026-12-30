@@ -1,58 +1,24 @@
 "use client";
 
-import {
-  useRouter,
-  useSearchParams,
-  usePathname,
-} from "next/navigation";
+import { useSearchParams } from "next/navigation";
 
 export const useFilters = () => {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const pathname = usePathname();
+  const params = useSearchParams();
 
-  const get = (key) => searchParams.get(key);
-
-  const updateParams = (params) => {
-    const query = params.toString();
-    const url = query
-      ? `${pathname}?${query}`
-      : pathname;
-
-    router.replace(url);
-  };
-
-  const set = (key, value) => {
-    const params = new URLSearchParams(
-      searchParams.toString(),
-    );
-
-    if (!value || value === "all") {
-      params.delete(key);
-    } else {
-      params.set(key, value);
+  function setMany(changes) {
+    // Read the latest URL so quick successive selections don't overwrite each other.
+    const url = new URL(window.location.href);
+    for (const [key, value] of Object.entries(changes)) {
+      url.searchParams.delete(key);
+      const values = Array.isArray(value) ? value : [value];
+      for (const item of values) {
+        if (item != null && item !== "") url.searchParams.append(key, item);
+      }
     }
+    if (url.href !== window.location.href) {
+      window.history.replaceState(null, "", url);
+    }
+  }
 
-    updateParams(params);
-  };
-
-  const setMany = (entries) => {
-    const params = new URLSearchParams(
-      searchParams.toString(),
-    );
-
-    Object.entries(entries).forEach(
-      ([key, value]) => {
-        if (!value || value === "all") {
-          params.delete(key);
-        } else {
-          params.set(key, value);
-        }
-      },
-    );
-
-    updateParams(params);
-  };
-
-  return { get, set, setMany };
+  return { params, setMany };
 };

@@ -187,8 +187,7 @@ export const HeaderActions = ({
 
       {renderMobileMenu?.({
         isMobile,
-        themeAction,
-        localeAction,
+        mobileActions: [localeAction, themeAction, wishlistAction].filter(Boolean),
       })}
     </>
   );

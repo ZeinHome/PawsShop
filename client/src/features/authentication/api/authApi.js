@@ -1,6 +1,14 @@
 import { api } from "@shared/api/api";
 
 class AuthApi {
+  requestPassword(email, locale) {
+    return api.post("/auth/forgot-password", { email, locale });
+  }
+
+  changePassword(currentPassword, password) {
+    return api.put("/auth/password", { currentPassword, password });
+  }
+
   async register(data) {
     const { data: response } = await api.post(
       "/auth/register",

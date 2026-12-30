@@ -223,7 +223,7 @@ exports.updateOrderStatus = async (req, res) => {
     const order = await Order.findByIdAndUpdate(
       orderId,
       { status },
-      { new: true }
+      { returnDocument: "after" }
     ).populate("userId", "firstName lastName email");
 
     if (!order) {

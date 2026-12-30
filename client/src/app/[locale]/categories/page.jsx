@@ -4,67 +4,42 @@ import {
   getLocalizedProducts,
   getTranslations,
 } from "@shared";
+import CatalogContent from "./CatalogContent";
+import { API_URL as api } from "@shared/api/baseUrl";
 
-import Filters from "@features/filters";
-import ProductGrid from "@widgets/ProductGrid";
-import CatalogSwiper from "@widgets/CatalogSwiper";
-
-const CategoriesPage = async ({
-  searchParams,
-  params,
-}) => {
+export default async function CategoriesPage({ params, searchParams }) {
   const { locale } = await params;
   const t = getTranslations(locale);
-
-  const resolvedParams = await searchParams;
-  const query = new URLSearchParams(
-    resolvedParams,
-  );
-
-  const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
-
-  const res = await fetch(
-    `${API_URL}/products?${query.toString()}`,
-    {
-      cache: "no-store",
-      headers: {
-        'Cache-Control': 'no-cache',
-      }
-    },
-  );
-
-  const products = await res.json();
-  const localizedProducts = getLocalizedProducts(
-    products,
-    locale,
-  );
+  const query = await searchParams;
+  // Keep product-specific attributes on the API. Interactive filters use a stable assortment.
+  const attributes = new URLSearchParams();
+  for (const key of ["flavors", "age", "size", "special"]) {
+    if (query[key]) attributes.set(key, query[key]);
+  }
+  let products;
+  try {
+    const url = api + "/products" + (attributes.size ? "?" + attributes : "");
+    const response = await fetch(url, { cache: "no-store" });
+    if (!response.ok) throw new Error("Products API: " + response.status);
+    const data = await response.json();
+    if (!Array.isArray(data)) throw new Error("Invalid products response");
+    products = getLocalizedProducts(data, locale);
+  } catch (error) {
+    console.error("Failed to load catalog", error);
+  }
 
   return (
     <div className="catalog-page section-margin">
       <div className="container">
         <Breadcrumbs items={getCatalogBreadcrumbs(t, locale)} />
-        
-
-        <div className="catalog-page__layout section-margin">
-          <Filters />
-          <ProductGrid
-            products={localizedProducts}
-          />
-        </div>
-
-        <CatalogSwiper
-          title={t("filters.sale")}
-          products={localizedProducts.filter(
-            (p) =>
-              p.variants?.some(
-                (v) => v.price?.discount,
-              ),
-          )}
-          showLink={false}
-        />
+        {products ? (
+          <CatalogContent products={products} />
+        ) : (
+          <p className="catalog-page__empty" role="alert">
+            {t("catalog.error")}
+          </p>
+        )}
       </div>
     </div>
   );
-};
-
-export default CategoriesPage;
+}

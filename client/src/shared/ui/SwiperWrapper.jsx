@@ -13,11 +13,10 @@ const SwiperWrapper = ({
   items,
   renderItem,
   onSwiper,
-  onSlideChange,
-  onBreakpoint,
   breakpoints,
   className = "",
 }) => {
+  // The container stops growing at 1270px, before the 1300px window breakpoint.
   return (
     <Swiper
       className={className}
@@ -27,12 +26,12 @@ const SwiperWrapper = ({
       navigation={false}
       pagination={false}
       onSwiper={onSwiper}
-      onSlideChange={onSlideChange}
-      onBreakpoint={onBreakpoint}
+      watchOverflow
+      resizeObserver={false}
       breakpoints={breakpoints}
     >
       {items.map((item) => (
-        <SwiperSlide key={item.id}>
+        <SwiperSlide key={item._id ?? item.id}>
           {renderItem(item)}
         </SwiperSlide>
       ))}

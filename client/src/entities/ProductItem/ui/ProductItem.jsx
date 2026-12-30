@@ -4,6 +4,7 @@ import { useState } from "react";
 import { memo } from "react";
 import Link from "next/link";
 import { useLocale } from "@shared";
+import { getSaleVariant } from "@shared/lib/utils/getSaleProducts";
 
 import ProductImage from "./common/ProductImage";
 import ProductTitle from "./common/ProductTitle";
@@ -17,15 +18,19 @@ import AddToCartButton from "@features/addToCartButton";
 const ProductItem = ({
   product,
   onProductClick,
+  initialSku,
+  preferSale = false,
 }) => {
-  const { slug, title, images, variants } =
-    product;
-  const [activeVariant, setActiveVariant] =
-    useState(
-      variants?.find((variant) => variant.availability === "in_stock")
-        || variants?.[0]
-        || null,
-    );
+  const { slug, title, images } = product;
+  const variants = product.variants ?? [];
+  const [selectedSku, setSelectedSku] = useState(null);
+  const activeVariant =
+    variants.find((v) => v.sku === selectedSku && v.availability === "in_stock") ||
+    (initialSku && variants.find((v) => v.sku === initialSku)) ||
+    (preferSale && getSaleVariant(variants)) ||
+    variants.find((v) => v.availability === "in_stock") ||
+    variants[0] ||
+    null;
   const locale = useLocale();
 
   const productUrl = `/${locale}/product/${slug}`;
@@ -48,6 +53,7 @@ const ProductItem = ({
         <Link
           href={productUrl}
           className="product-item__title-link"
+          title={title}
           onClick={onProductClick}
         >
           <ProductTitle title={title} />
@@ -55,7 +61,8 @@ const ProductItem = ({
 
         <ProductVariantSelector
           variants={variants}
-          onChange={setActiveVariant}
+          activeVariant={activeVariant}
+          onChange={(variant) => setSelectedSku(variant.sku)}
         />
 
         <ProductPrice variant={activeVariant} />

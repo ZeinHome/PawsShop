@@ -1,49 +1,49 @@
 import { useEffect } from "react";
+import { updatePaginationPosition } from "../swiper";
 
 export const useSwiperControls = ({
   swiper,
   prevRef,
   nextRef,
   paginationRef,
-  updatePaginationPosition,
-  BREAKPOINTS,
 }) => {
   useEffect(() => {
-    if (!swiper) return;
+    if (!swiper || swiper.destroyed) return;
 
     const prev = prevRef.current;
     const next = nextRef.current;
     const wrapper = paginationRef.current;
 
-    if (!prev || !next || !wrapper) return;
+    const el = wrapper?.querySelector(".swiper-pagination-circle");
+    if (!prev || !next || !el) return;
 
-    swiper.params.navigation.prevEl = prev;
-    swiper.params.navigation.nextEl = next;
+    // Below the first breakpoint Swiper restores originalParams.
+    for (const params of [swiper.params, swiper.originalParams]) {
+      Object.assign(params.navigation, { prevEl: prev, nextEl: next });
+      Object.assign(params.pagination, { el, clickable: true });
+    }
 
     swiper.navigation.destroy();
     swiper.navigation.init();
     swiper.navigation.update();
 
-    const paginationEl = wrapper.querySelector(
-      ".swiper-pagination-circle",
-    );
+    swiper.pagination.destroy();
+    swiper.pagination.init();
+    swiper.pagination.render();
+    swiper.pagination.update();
 
-    if (paginationEl) {
-      swiper.params.pagination.el = paginationEl;
-      swiper.params.pagination.clickable = true;
-
-      swiper.pagination.destroy();
-      swiper.pagination.init();
-      swiper.pagination.render();
-      swiper.pagination.update();
-    }
-
-    requestAnimationFrame(() => {
-      updatePaginationPosition(
-        swiper,
-        wrapper,
-        BREAKPOINTS,
-      );
-    });
-  }, [swiper]);
+    let frame;
+    const sync = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        if (!swiper.destroyed) updatePaginationPosition(swiper, wrapper);
+      });
+    };
+    swiper.on("paginationUpdate resize", sync);
+    sync();
+    return () => {
+      cancelAnimationFrame(frame);
+      if (!swiper.destroyed) swiper.off("paginationUpdate resize", sync);
+    };
+  }, [swiper, prevRef, nextRef, paginationRef]);
 };

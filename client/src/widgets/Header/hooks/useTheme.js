@@ -2,18 +2,15 @@ import { useState, useEffect } from "react";
 import { applyTheme, saveTheme, getSavedTheme, toggleThemeValue } from "@shared";
 
 export const useTheme = () => {
-  const [theme, setTheme] = useState("system");
+  const [theme, setTheme] = useState(getSavedTheme);
 
   useEffect(() => {
-    const savedTheme = getSavedTheme();
-    setTheme(savedTheme);
-    applyTheme(savedTheme);
-  }, []);
+    applyTheme(theme);
+  }, [theme]);
 
   const toggleTheme = () => {
     const newTheme = toggleThemeValue(theme);
     setTheme(newTheme);
-    applyTheme(newTheme);
     saveTheme(newTheme);
   };
 

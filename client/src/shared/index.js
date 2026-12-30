@@ -46,6 +46,7 @@ export { default as IconJoin } from "./icons/footer/IconJoin";
 
 // lib
 export {
+  DEFAULT_THEME,
   getSystemTheme,
   applyTheme,
   saveTheme,

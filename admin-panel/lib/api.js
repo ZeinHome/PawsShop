@@ -1,14 +1,13 @@
 import axios from "axios";
 
-const API_URL =
-  process.env.NEXT_PUBLIC_API_URL ||
-  "http://localhost:5000/api";
+const API_URL = process.env.NODE_ENV === "production" ? "/api" : process.env.NEXT_PUBLIC_API_URL || "/api";
 
 // Маршрут страницы входа в админке. Поправьте, если у вас другой.
 const ADMIN_LOGIN_PATH = "/login";
 
 const api = axios.create({
   baseURL: API_URL,
+  timeout: 75000,
   // cookies с токенами отправляются во всех запросах
   withCredentials: true,
   headers: {
@@ -25,11 +24,9 @@ let adminRefreshPromise;
 // Параллельные запросы с 401 ждут один и тот же refresh, а не шлют его по несколько раз
 function refreshAdminSession() {
   if (!adminRefreshPromise) {
-    adminRefreshPromise = api
-      .post("admin/auth/refresh")
-      .finally(() => {
-        adminRefreshPromise = undefined;
-      });
+    adminRefreshPromise = api.post("admin/auth/refresh").finally(() => {
+      adminRefreshPromise = undefined;
+    });
   }
 
   return adminRefreshPromise;
@@ -41,9 +38,7 @@ api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const original = error.config;
-    const isAuthCall = original?.url?.includes(
-      "admin/auth/",
-    );
+    const isAuthCall = original?.url?.includes("admin/auth/");
 
     if (
       error.response?.status === 401 &&
@@ -70,15 +65,8 @@ api.interceptors.response.use(
 );
 
 // Понятное сообщение для формы: текст от сервера, а если его нет, то запасной
-export function getApiErrorMessage(
-  error,
-  fallback = "Произошла ошибка",
-) {
-  return (
-    error?.response?.data?.message ||
-    error?.message ||
-    fallback
-  );
+export function getApiErrorMessage(error, fallback = "Произошла ошибка") {
+  return error?.response?.data?.message || error?.message || fallback;
 }
 
 // ---------------------------------------------------------------------------
@@ -86,22 +74,22 @@ export function getApiErrorMessage(
 // ---------------------------------------------------------------------------
 
 export async function loginAdmin(credentials) {
-  const response = await api.post(
-    "admin/auth/login",
-    credentials,
-  );
+  const response = await api.post("admin/auth/login", credentials);
   return response.data;
 }
 
 export async function getAdminSession() {
-  try {
-    const response = await api.get(
-      "admin/auth/me",
-    );
-    return response.data;
-  } catch (error) {
-    if (error.response?.status !== 401) {
-      throw error;
+  // Cold starts can exceed the hosting proxy timeout. Never replay a write.
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const response = await api.get("admin/auth/me");
+      return response.data;
+    } catch (error) {
+      const status = error.response?.status;
+      if (status === 401) break;
+      const transient = [500, 502, 503, 504].includes(status) || error.code === "ERR_NETWORK";
+      if (attempt >= 2 || !transient) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 2000));
     }
   }
 
@@ -111,9 +99,7 @@ export async function getAdminSession() {
 }
 
 export async function logoutAdmin() {
-  const response = await api.post(
-    "admin/auth/logout",
-  );
+  const response = await api.post("admin/auth/logout");
   return response.data;
 }
 
@@ -126,25 +112,17 @@ export async function getProducts() {
     const response = await api.get("products");
     return response.data;
   } catch (error) {
-    console.error(
-      "Error fetching products:",
-      error,
-    );
+    console.error("Error fetching products:", error);
     throw new Error("Failed to fetch products");
   }
 }
 
 export async function getProduct(id) {
   try {
-    const response = await api.get(
-      `products/${id}`,
-    );
+    const response = await api.get(`products/${id}`);
     return response.data;
   } catch (error) {
-    console.error(
-      "Error fetching product:",
-      error,
-    );
+    console.error("Error fetching product:", error);
     throw new Error("Failed to fetch product");
   }
 }
@@ -154,47 +132,30 @@ export async function getProduct(id) {
 
 export async function createProduct(data) {
   try {
-    const response = await api.post(
-      "admin/products",
-      data,
-    );
+    const response = await api.post("admin/products", data);
     return response.data;
   } catch (error) {
-    console.error(
-      "Error creating product:",
-      error,
-    );
+    console.error("Error creating product:", error);
     throw error;
   }
 }
 
 export async function updateProduct(id, data) {
   try {
-    const response = await api.put(
-      `admin/products/${id}`,
-      data,
-    );
+    const response = await api.put(`admin/products/${id}`, data);
     return response.data;
   } catch (error) {
-    console.error(
-      "Error updating product:",
-      error,
-    );
+    console.error("Error updating product:", error);
     throw error;
   }
 }
 
 export async function deleteProduct(id) {
   try {
-    const response = await api.delete(
-      `admin/products/${id}`,
-    );
+    const response = await api.delete(`admin/products/${id}`);
     return response.data;
   } catch (error) {
-    console.error(
-      "Error deleting product:",
-      error,
-    );
+    console.error("Error deleting product:", error);
     throw error;
   }
 }
@@ -208,72 +169,57 @@ export async function getCategories() {
     const response = await api.get("categories");
     return response.data;
   } catch (error) {
-    console.error(
-      "Error fetching categories:",
-      error,
-    );
+    console.error("Error fetching categories:", error);
     throw new Error("Failed to fetch categories");
   }
 }
 
 export async function getCategoryBySlug(slug) {
   try {
-    const response = await api.get(
-      `categories/${slug}`,
-    );
+    const response = await api.get(`categories/${slug}`);
     return response.data;
   } catch (error) {
-    console.error(
-      "Error fetching category:",
-      error,
-    );
+    console.error("Error fetching category:", error);
     throw new Error("Failed to fetch category");
   }
 }
 
 export async function createCategory(data) {
   try {
-    const response = await api.post(
-      "admin/categories",
-      data,
-    );
+    const response = await api.post("admin/categories", data);
     return response.data;
   } catch (error) {
-    console.error(
-      "Error creating category:",
-      error,
-    );
+    console.error("Error creating category:", error);
     throw error;
   }
 }
 
 export async function updateCategory(slug, data) {
   try {
-    const response = await api.put(
-      `admin/categories/${slug}`,
-      data,
-    );
+    const response = await api.put(`admin/categories/${slug}`, data);
     return response.data;
   } catch (error) {
-    console.error(
-      "Error updating category:",
-      error,
-    );
+    console.error("Error updating category:", error);
     throw error;
   }
 }
 
 export async function deleteCategory(slug) {
   try {
-    const response = await api.delete(
-      `admin/categories/${slug}`,
-    );
+    const response = await api.delete(`admin/categories/${slug}`);
     return response.data;
   } catch (error) {
-    console.error(
-      "Error deleting category:",
-      error,
-    );
+    console.error("Error deleting category:", error);
     throw error;
   }
+}
+
+export async function getOrders() {
+  return (await api.get("admin/orders")).data;
+}
+export async function changeOrderStatus(id, status) {
+  return (await api.patch("admin/orders/" + id + "/status", { status })).data;
+}
+export async function getRecentUsers() {
+  return (await api.get("admin/recent-users", { params: { limit: 100 } })).data;
 }

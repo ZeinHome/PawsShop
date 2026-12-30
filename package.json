@@ -7,9 +7,10 @@
     "admin-panel"
   ],
   "scripts": {
+    "telegram:connect": "node server/scripts/connectTelegram.js",
     "dev": "concurrently -c blue,green,yellow \"npm run dev:client\" \"npm run dev:server\" \"npm run dev:admin\"",
     "dev:client": "cd client && npm run dev",
-    "dev:server": "cd server && node server.js",
+    "dev:server": "npm run dev --workspace server",
     "dev:admin": "cd admin-panel && npm run dev"
   },
   "devDependencies": {

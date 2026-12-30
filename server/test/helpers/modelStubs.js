@@ -44,6 +44,11 @@ function matchesFilter(document, filter) {
 
 function stubModels(t, options = {}) {
   const users = new Map();
+  const used = new Set();
+  t.mock.method(require("mongoose").model("UsedRefresh"), "create", async ({ _id }) => {
+    if (used.has(_id)) throw Object.assign(new Error("Duplicate"), { code: 11000 });
+    used.add(_id);
+  });
   const carts = new Map();
   const orders = new Map();
   const products = new Map();
@@ -65,7 +70,7 @@ function stubModels(t, options = {}) {
   });
 
   t.mock.method(User, "findById", (id) => ({
-    select() {
+    select(projection) {
       const user = users.get(String(id));
 
       if (!user) {
@@ -73,7 +78,9 @@ function stubModels(t, options = {}) {
       }
 
       const result = user.toObject();
-      delete result.password;
+      if (projection !== "password") delete result.password;
+      delete result.passwordReset;
+      if (projection !== "sessionVersion") delete result.sessionVersion;
       return Promise.resolve(result);
     },
   }));
@@ -331,6 +338,7 @@ function stubAdminDataModels(t) {
 }
 
 function stubCatalogModels(t) {
+  t.mock.method(Product, "exists", async () => null);
   const calls = {
     getProducts: 0,
     getProductById: 0,

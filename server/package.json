@@ -4,11 +4,12 @@
   "description": "",
   "main": "server.js",
   "scripts": {
-    "dev": "node server.js",
+    "start": "node server.js",
+    "dev": "nodemon --watch src --watch server.js --watch .env --ext js,json,env server.js",
     "admin:create": "node scripts/createAdmin.js",
     "migrate:availability": "node src/migrations/migrateProductAvailability.js",
     "seed:categories": "node src/seedCategories.js",
-    "test": "node --test --test-concurrency=1 test/customer-auth.contract.test.js test/admin-auth.contract.test.js test/admin-model.contract.test.js test/admin-bootstrap.test.js test/product-availability.migration.test.js"
+    "test": "node --test --test-concurrency=1 test/customer-auth.contract.test.js test/password-reset.test.js test/admin-auth.contract.test.js test/admin-model.contract.test.js test/admin-bootstrap.test.js test/product-availability.migration.test.js test/product-collections.test.js test/telegram-orders.test.js test/production.test.js"
   },
   "keywords": [],
   "author": "",
@@ -21,7 +22,8 @@
     "express": "^5.2.1",
     "express-rate-limit": "^8.4.1",
     "jsonwebtoken": "^9.0.3",
-    "mongoose": "^9.5.0"
+    "mongoose": "^9.5.0",
+    "nodemailer": "^11.4.1"
   },
   "devDependencies": {
     "nodemon": "^3.1.14"

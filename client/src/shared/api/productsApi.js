@@ -1,4 +1,4 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+import { API_URL } from "./baseUrl.js";
 
 export const productsApi = {
   async getAll(filters = {}) {
@@ -7,6 +7,7 @@ export const productsApi = {
     if (filters.category) params.append('category', filters.category);
     if (filters.subcategory) params.append('subcategory', filters.subcategory);
     if (filters.sale) params.append('sale', 'true');
+    if (filters.popular) params.append('popular', 'true');
     if (filters.available !== undefined) params.append('available', filters.available);
     if (filters.minPrice) params.append('minPrice', filters.minPrice);
     if (filters.maxPrice) params.append('maxPrice', filters.maxPrice);

@@ -1,70 +1,59 @@
-'use client';
-
-import { useState, useEffect } from 'react';
-import { useRouter, useParams } from 'next/navigation';
-import { getCategoryBySlug, updateCategory } from '../../../lib/api';
-import CategoryForm from '../../../components/CategoryForm';
+"use client";
+import { useParams, useRouter } from "next/navigation";
+import { useState } from "react";
+import Header from "@/components/Header";
+import { Button, Modal, Notice, Result } from "@/components/ui";
+import CategoryForm from "@/components/CategoryForm";
+import { deleteCategory, getApiErrorMessage, getCategoryBySlug, updateCategory } from "@/lib/api";
+import useResource from "@/lib/useResource";
 
 export default function EditCategoryPage() {
+  const { id } = useParams();
   const router = useRouter();
-  const params = useParams();
-  const [category, setCategory] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    loadCategory();
-  }, [params.id]);
-
-  const loadCategory = async () => {
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  async function remove() {
+    setBusy(true);
     try {
-      setLoading(true);
-      const data = await getCategoryBySlug(params.id);
-      setCategory(data);
-      setError('');
+      await deleteCategory(id);
+      router.replace("/categories");
     } catch (err) {
-      setError('Ошибка загрузки категории');
-      console.error(err);
-    } finally {
-      setLoading(false);
+      setError(getApiErrorMessage(err, "Не удалось удалить категорию."));
+      setBusy(false);
     }
-  };
-
-  const handleSubmit = async (data) => {
-    try {
-      await updateCategory(params.id, data);
-      router.push('/categories');
-    } catch (error) {
-      throw new Error(error.message || 'Ошибка при обновлении категории');
-    }
-  };
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-      </div>
-    );
   }
-
-  if (error) {
-    return (
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="p-4 bg-red-50 border border-red-200 rounded-xl text-red-700">
-          {error}
-        </div>
-      </div>
-    );
+  const record = useResource(
+    getCategoryBySlug,
+    "Не удалось загрузить категорию.",
+    id,
+  );
+  async function save(values) {
+    await updateCategory(id, values);
+    router.push("/categories");
   }
-
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-white">Редактировать подкатегории</h1>
-        <p className="mt-2 text-gray-300">Управление подкатегориями для категории</p>
-      </div>
-
-      <CategoryForm category={category} onSubmit={handleSubmit} />
+    <div className="stack">
+      <Header
+        title="Редактирование категории"
+        back={{ href: "/categories", label: "Категории" }}
+      >
+        {record.data && (
+          <Modal small title="Удалить категорию?" busy={busy} open={open}
+            onOpenChange={(value) => { setOpen(value); setError(""); }}
+            trigger={<Button className="danger">Удалить категорию</Button>}>
+            <p>Категория «{record.data.name.ru}» и её подкатегории будут удалены.</p>
+            {error && <Notice>{error}</Notice>}
+            <div className="actions">
+              <Button disabled={busy} onClick={() => setOpen(false)}>Отмена</Button>
+              <Button className="danger" disabled={busy} onClick={remove}>Удалить</Button>
+            </div>
+          </Modal>
+        )}
+      </Header>
+      <Result resource={record}>
+        {(data) => <CategoryForm key={id} category={data} onSubmit={save} />}
+      </Result>
     </div>
   );
 }

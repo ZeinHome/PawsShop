@@ -1,4 +1,5 @@
 const Category = require("../models/Category");
+const Product = require("../models/Product");
 
 // Получить все категории
 exports.getAllCategories = async (req, res) => {
@@ -34,8 +35,7 @@ exports.createCategory = async (req, res) => {
     await category.save();
     res.status(201).json(category);
   } catch (error) {
-    console.error("Error creating category:", error);
-    res.status(400).json({ message: error.message });
+    res.status(400).json({ message: error.code === 11000 ? "Категория уже существует" : "Проверьте поля категории" });
   }
 };
 
@@ -45,7 +45,7 @@ exports.updateCategory = async (req, res) => {
     const category = await Category.findOneAndUpdate(
       { slug: req.params.slug },
       req.body,
-      { new: true, runValidators: true }
+      { returnDocument: "after", runValidators: true }
     );
 
     if (!category) {
@@ -54,14 +54,16 @@ exports.updateCategory = async (req, res) => {
 
     res.json(category);
   } catch (error) {
-    console.error("Error updating category:", error);
-    res.status(400).json({ message: error.message });
+    res.status(400).json({ message: error.code === 11000 ? "Категория уже существует" : "Проверьте поля категории" });
   }
 };
 
 // Удалить категорию
 exports.deleteCategory = async (req, res) => {
   try {
+    if (await Product.exists({ category: req.params.slug })) {
+      return res.status(409).json({ message: "Сначала перенесите товары в другую категорию." });
+    }
     const category = await Category.findOneAndDelete({ slug: req.params.slug });
 
     if (!category) {

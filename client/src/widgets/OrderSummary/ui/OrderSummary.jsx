@@ -1,97 +1,89 @@
 "use client";
 
-import { useCart } from "@shared";
 import Image from "next/image";
+import Link from "next/link";
+import { useCart, useTranslations, IconPaw } from "@shared";
 import {
   getCartItemPriceDetails,
+  getCartItemPriceKey,
   getCartItemTotal,
   getCartTotalPrice,
 } from "@shared/lib/cartPricing";
 
-const OrderSummary = ({ shipping = 0, priceOverrides = {} }) => {
+export default function OrderSummary({ shipping = 0, priceOverrides = {} }) {
   const { items } = useCart();
-
+  const { t, locale } = useTranslations();
   const subtotal = getCartTotalPrice(items, priceOverrides);
-  const total = subtotal + shipping;
-
-  if (items.length === 0) {
-    return (
-      <div className="order-summary">
-        <h2 className="order-summary__title">Ваше замовлення</h2>
-        <p className="order-summary__empty">Кошик порожній</p>
-      </div>
-    );
-  }
+  const currency = new Intl.NumberFormat(locale === "uk" ? "uk-UA" : "ru-UA", {
+    maximumFractionDigits: 2,
+  });
+  const money = (value) => currency.format(value) + " ₴";
 
   return (
     <div className="order-summary">
-      <h2 className="order-summary__title">Ваше замовлення</h2>
-
-      <div className="order-summary__items">
+      <div className="order-summary__header">
+        <h2>{t("checkout.summary")}</h2>
+        <Link href={`/${locale}/cart`}>{t("checkout.edit")}</Link>
+      </div>
+      <ul>
         {items.map((item, index) => {
           const { currentPrice, oldPrice } = getCartItemPriceDetails(
             item,
             priceOverrides,
           );
-          const itemTotal = getCartItemTotal(item, priceOverrides);
-
+          const name = item.name || item.title;
           return (
-            <div key={item.id || item.variantId || index} className="order-summary__item">
-              <div className="order-summary__item-image">
-                <Image
-                  src={item.image}
-                  alt={item.name}
-                  width={60}
-                  height={60}
-                  style={{ objectFit: "cover" }}
-                />
-              </div>
-
-              <div className="order-summary__item-info">
-                <h3 className="order-summary__item-name">{item.name}</h3>
-                {item.variant?.label && (
-                  <p className="order-summary__item-variant">
-                    {item.variant.label}
-                  </p>
+            <li key={getCartItemPriceKey(item) || item.id || index}>
+              <div className="order-summary__image">
+                {item.image ? (
+                  <Image
+                    src={item.image}
+                    alt=""
+                    width={60}
+                    height={60}
+                    unoptimized
+                  />
+                ) : (
+                  <IconPaw />
                 )}
-                <p className="order-summary__item-quantity">
-                  Кількість: {item.quantity}
-                </p>
               </div>
-
-              <div className="order-summary__item-price">
+              <div className="order-summary__info">
+                <strong>
+                  {typeof name === "string" ? name : name?.[locale] || name?.uk}
+                </strong>
+                <small>
+                  {[
+                    item.variant?.label,
+                    item.quantity + " × " + money(currentPrice),
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </small>
+              </div>
+              <div className="order-summary__price">
                 {oldPrice !== null && (
-                  <span className="order-summary__item-price-old">
-                    {oldPrice} ₴
-                  </span>
+                  <del>{money(oldPrice * item.quantity)}</del>
                 )}
-                <span className="order-summary__item-price-current">
-                  {itemTotal} ₴
-                </span>
+                <strong>{money(getCartItemTotal(item, priceOverrides))}</strong>
               </div>
-            </div>
+            </li>
           );
         })}
-      </div>
-
-      <div className="order-summary__totals">
-        <div className="order-summary__row">
-          <span>Підсумок:</span>
-          <span>{subtotal} ₴</span>
+      </ul>
+      <dl>
+        <div>
+          <dt>{t("checkout.products")}</dt>
+          <dd>{money(subtotal)}</dd>
         </div>
-
-        <div className="order-summary__row">
-          <span>Доставка:</span>
-          <span>{shipping === 0 ? "Безкоштовно" : `${shipping} ₴`}</span>
+        <div>
+          <dt>{t("account.delivery")}</dt>
+          <dd>{shipping ? money(shipping) : t("checkout.free")}</dd>
         </div>
-
-        <div className="order-summary__row order-summary__row--total">
-          <span>Всього:</span>
-          <span>{total} ₴</span>
+        <div>
+          <dt>{t("account.total")}</dt>
+          <dd>{money(subtotal + shipping)}</dd>
         </div>
-      </div>
+      </dl>
     </div>
   );
-};
-
-export default OrderSummary;
+}

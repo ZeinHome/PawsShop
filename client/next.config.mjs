@@ -1,25 +1,11 @@
-// const nextConfig = {
-//   images: {
-//     domains: [
-//       "i.postimg.cc",
-//       "localhost:8080",
-//       "192.168.1.126",
-//       "sales-box-photos.s3-eu-central-1.amazonaws.com",
-//       "yourcdn.com",
-//       "cdn.site",
-//       "d3og57k1dk4307.cloudfront.net",
-//       "localhost",
-//     ],
-//   },
-// };
-
-// module.exports = nextConfig;
-
+import { createRequire } from "node:module";
 import path from "path";
+import { apiConfig } from "../next-api.mjs";
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   sassOptions: {
+    implementation: createRequire(import.meta.url).resolve("sass"),
     includePaths: [
       path.join(process.cwd(), "src"),
     ],
@@ -32,8 +18,7 @@ const nextConfig = {
       "import",
     ],
   },
-  // Пустой turbopack config для совместимости с Next.js 16
-  turbopack: {},
+  ...apiConfig,
 };
 
 export default nextConfig;

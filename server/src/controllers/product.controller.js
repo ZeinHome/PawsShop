@@ -1,4 +1,5 @@
 const Product = require("../models/Product");
+const getVariantPrice = require("../lib/variantPrice");
 
 // Получить все продукты с фильтрацией
 const getProducts = async (req, res) => {
@@ -12,6 +13,7 @@ const getProducts = async (req, res) => {
       special,
       brand,
       sale,
+      popular,
       available,
     } = req.query;
 
@@ -30,6 +32,7 @@ const getProducts = async (req, res) => {
     if (category) filter.category = category;
     if (subcategory) filter.subcategory = subcategory;
     if (brand) filter["brand.slug"] = brand;
+    if (popular === "true") filter.isPopular = true;
 
     // Фильтрация по множественным параметрам
     if (flavors) {
@@ -52,12 +55,17 @@ const getProducts = async (req, res) => {
       filter["filters.special"] = { $in: specialArray };
     }
 
-    // Фильтрация по скидкам (товары с old price)
+    // Compare old and current prices on the same variant, as in the cart.
     if (sale === "true") {
-      filter["variants.price.old"] = { $ne: null, $gt: 0 };
+      filter["variants.price.old"] = { $gt: 0 };
     }
 
     const products = await Product.find(filter).sort({ createdAt: -1 });
+    if (sale === "true") {
+      return res.json(products.filter((product) =>
+        product.variants.some((variant) => getVariantPrice(variant)?.salePrice != null),
+      ));
+    }
     res.json(products);
   } catch (error) {
     console.error("Error fetching products:", error);
@@ -120,8 +128,7 @@ const createProduct = async (req, res) => {
     await product.save();
     res.status(201).json(product);
   } catch (error) {
-    console.error("Error creating product:", error);
-    res.status(400).json({ message: error.message });
+    res.status(400).json({ message: error.code === 11000 ? "Товар уже существует" : "Проверьте поля товара" });
   }
 };
 
@@ -130,7 +137,7 @@ const updateProduct = async (req, res) => {
   try {
     const { id } = req.params;
     const product = await Product.findByIdAndUpdate(id, req.body, {
-      new: true,
+      returnDocument: "after",
       runValidators: true,
     });
 
@@ -140,8 +147,7 @@ const updateProduct = async (req, res) => {
 
     res.json(product);
   } catch (error) {
-    console.error("Error updating product:", error);
-    res.status(400).json({ message: error.message });
+    res.status(400).json({ message: error.code === 11000 ? "Товар уже существует" : "Проверьте поля товара" });
   }
 };
 

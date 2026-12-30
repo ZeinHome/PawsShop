@@ -1,26 +1,26 @@
 import axios from "axios";
 
-const API_URL =
-  process.env.NEXT_PUBLIC_API_URL ||
-  "http://localhost:5000/api";
+import { API_URL } from "./baseUrl.js";
 
 export const api = axios.create({
   baseURL: API_URL,
-  timeout: 10000,
+  timeout: 75000,
   headers: {
     "Content-Type": "application/json",
   },
   withCredentials: true, // Для отправки cookies
 });
 
-// Interceptor для автоматического обновления токена и обработки ошибок
+let refreshing;
+
+// Concurrent requests in one tab must share the same single-use refresh.
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
 
     // Список URL, которые не требуют повторного запроса при 401
-    const skipRetryUrls = ['/auth/refresh', '/auth/me', '/auth/login', '/auth/register'];
+    const skipRetryUrls = ['/auth/refresh', '/auth/login', '/auth/register', '/auth/logout'];
     const shouldSkipRetry = skipRetryUrls.some(url => originalRequest.url?.includes(url));
 
     // Если получили 401 и это не повторный запрос и это не auth endpoint
@@ -33,7 +33,8 @@ api.interceptors.response.use(
 
       try {
         // Пытаемся обновить токен
-        await api.post("/auth/refresh");
+        refreshing ??= api.post("/auth/refresh").finally(() => { refreshing = undefined; });
+        await refreshing;
         // Повторяем оригинальный запрос
         return api(originalRequest);
       } catch (refreshError) {

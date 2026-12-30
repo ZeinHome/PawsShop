@@ -141,7 +141,7 @@ async function refresh(req, res) {
         },
       },
       {
-        new: true,
+        returnDocument: "after",
         runValidators: true,
       },
     );
@@ -206,7 +206,7 @@ async function logout(req, res) {
         expiresAt: { $gt: new Date() },
       },
       { $set: { revokedAt: new Date() } },
-      { new: true },
+      { returnDocument: "after" },
     );
 
     if (revokedSession) {

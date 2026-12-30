@@ -1,6 +1,19 @@
 const mongoose = require("mongoose");
 
+const telegramDeliverySchema = new mongoose.Schema({
+  chatId: { type: String, required: true },
+  includeContacts: Boolean,
+  includeAddress: Boolean,
+  attempts: { type: Number, default: 0 },
+  nextAttemptAt: { type: Date, default: Date.now },
+}, { _id: false });
+
 const orderSchema = new mongoose.Schema({
+  telegramDelivery: {
+    type: telegramDeliverySchema,
+    select: false,
+    transform: () => undefined,
+  },
   userId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "User",
@@ -111,6 +124,11 @@ const orderSchema = new mongoose.Schema({
     default: Date.now,
   },
 });
+
+orderSchema.index(
+  { "telegramDelivery.chatId": 1, "telegramDelivery.nextAttemptAt": 1 },
+  { partialFilterExpression: { "telegramDelivery.chatId": { $exists: true } } },
+);
 
 orderSchema.index(
   { idempotencyOwner: 1, idempotencyKey: 1 },

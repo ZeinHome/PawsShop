@@ -1,59 +1,39 @@
-'use client';
-
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import Link from 'next/link';
-import { getCategories } from '../../lib/api';
-import CategoryList from '../../components/CategoryList';
-
+"use client";
+import { useState } from "react";
+import Header from "@/components/Header";
+import { Button, Result } from "@/components/ui";
+import CategoryForm from "@/components/CategoryForm";
+import CategoryList from "@/components/CategoryList";
+import useResource from "@/lib/useResource";
+import { createCategory, getCategories } from "@/lib/api";
 export default function CategoriesPage() {
-  const router = useRouter();
-  const [categories, setCategories] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    loadCategories();
-  }, []);
-
-  const loadCategories = async () => {
-    try {
-      setLoading(true);
-      const data = await getCategories();
-      setCategories(data);
-      setError('');
-    } catch (err) {
-      setError('Ошибка загрузки категорий');
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-      </div>
-    );
-  }
-
+  const [creating, setCreating] = useState(false);
+  const categories = useResource(
+    getCategories,
+    "Не удалось загрузить категории.",
+  );
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <div className="flex justify-between items-center mb-8">
-        <div>
-          <h1 className="text-3xl font-bold text-white">Категории</h1>
-          <p className="mt-2 text-gray-300">Управление подкатегориями товаров</p>
-        </div>
-      </div>
-
-      {error && (
-        <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl text-red-700">
-          {error}
-        </div>
+    <div className="stack">
+      <Header
+        title={creating ? "Новая категория" : "Категории"}
+        subtitle="Структура каталога и подкатегории товаров"
+      >
+        {!creating && <Button tone="primary" onClick={() => setCreating(true)}>Добавить категорию</Button>}
+      </Header>
+      {creating ? (
+        <CategoryForm
+          onCancel={() => setCreating(false)}
+          onSubmit={async (values) => {
+            await createCategory(values);
+            categories.retry();
+            setCreating(false);
+          }}
+        />
+      ) : (
+      <Result resource={categories}>
+        {(data) => <CategoryList categories={data} />}
+      </Result>
       )}
-
-      <CategoryList categories={categories} />
     </div>
   );
 }

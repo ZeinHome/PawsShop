@@ -159,7 +159,7 @@
 
     .header__locale-label {
       font-size: 14px;
-      color: var(--color-text-primary);
+      color: var(--white);
       font-weight: $fw-bold;
     }
   }
@@ -215,6 +215,10 @@
     transform: scale(0.5) rotate(-90deg);
 
     transition: all 0.3s ease;
+
+    path {
+      stroke: transparent;
+    }
   }
 
   // Показываем луну в светлой теме
@@ -324,6 +328,7 @@
   &__action {
     flex: 1;
     min-width: 0;
+    min-height: 44px;
     border: 0;
     font: inherit;
     cursor: pointer;

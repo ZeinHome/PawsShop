@@ -175,8 +175,15 @@ test("customer registration hashes the password and issues HttpOnly cookies", as
 });
 
 test("customer login accepts valid credentials and issues access and refresh cookies", async (t) => {
-  stubModels(t);
+  const { users } = stubModels(t);
   await registerCustomer();
+  const defaults = {
+    phone: "+380671234567",
+    defaultDeliveryMethod: "novaPoshta",
+    defaultCity: "Дніпро",
+    defaultAddress: "№24",
+  };
+  Object.assign([...users.values()][0], defaults);
 
   const { response, body } = await requestJson(baseUrl, "/api/auth/login", {
     method: "POST",
@@ -188,6 +195,11 @@ test("customer login accepts valid credentials and issues access and refresh coo
 
   assert.equal(response.status, 200);
   assert.equal(body.user.email, customer.email);
+  for (const [field, value] of Object.entries(defaults)) {
+    assert.equal(body.user[field], value);
+  }
+  assert.equal(Object.hasOwn(body.user, "password"), false);
+  assert.equal(Object.hasOwn(body.user, "passwordReset"), false);
   assert.ok(getCookie(response, "accessToken"));
   assert.ok(getCookie(response, "refreshToken"));
 });
@@ -225,6 +237,40 @@ test("customer refresh cookie issues a usable access token", async (t) => {
   assert.equal(profile.response.status, 200);
   assert.equal(profile.body.user.email, customer.email);
 });
+
+test("customer refresh tokens rotate atomically and logout consumes the replacement", async (t) => {
+  stubModels(t);
+  const { refreshCookie } = await registerCustomer();
+  const post = (path, cookie) => requestJson(baseUrl, "/api/auth/" + path, {
+    method: "POST", headers: { Cookie: cookie },
+  });
+  const attempts = await Promise.all([post("refresh", refreshCookie), post("refresh", refreshCookie)]);
+  assert.deepEqual(attempts.map(({ response }) => response.status).sort(), [200, 401]);
+  const replacement = getCookie(attempts.find(({ response }) => response.ok).response, "refreshToken");
+  assert.notEqual(replacement, refreshCookie);
+  assert.equal((await post("logout", replacement)).response.status, 200);
+  assert.equal((await post("refresh", replacement)).response.status, 401);
+});
+
+// Logout without a cookie does not read the body or query MongoDB. A 200 means the request
+// reached the controller, while malformed JSON must fail before it.
+for (const [description, body, status] of [
+  ["no body", undefined, 200],
+  ["an empty object", {}, 200],
+  ["a nested null", { optional: null }, 200],
+  ["a top-level null", null, 400],
+]) {
+  test(`JSON middleware returns ${status} for ${description}`, async () => {
+    const { response } = await requestJson(baseUrl, "/api/auth/logout", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body,
+    });
+
+    assert.equal(response.status, status);
+    assert.equal(response.headers.has("set-cookie"), status === 200);
+  });
+}
 
 test("customer logout clears both authentication cookies", async (t) => {
   stubModels(t);
@@ -1201,4 +1247,17 @@ test("wishlist routes reject requests without customer authentication", async (t
   }
 });
 
-test.todo("authorized customer can use wishlist; current controller expects req.user while userAuth sets req.userId");
+test("wishlist uses the authenticated customer ID", async (t) => {
+  const { users } = stubModels(t);
+  const { accessCookie } = await registerCustomer();
+  const Wishlist = require("../src/models/Wishlist");
+  t.mock.method(Wishlist, "findOne", ({ userId }) => {
+    assert.equal(userId, [...users.keys()][0]);
+    return { populate: async () => ({ products: [] }) };
+  });
+  const { response, body } = await requestJson(baseUrl, "/api/wishlist", {
+    headers: { Cookie: accessCookie },
+  });
+  assert.equal(response.status, 200);
+  assert.deepEqual(body, []);
+});

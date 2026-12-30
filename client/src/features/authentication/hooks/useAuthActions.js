@@ -20,7 +20,7 @@ import {
 export const useAuthActions = () => {
   const router = useRouter();
 
-  const { locale } = useTranslations();
+  const { locale, t } = useTranslations();
 
   const {
     setAuthenticatedUser,
@@ -105,38 +105,14 @@ export const useAuthActions = () => {
 
     setAnonymous();
     router.push(`/${locale}`);
-    showSuccess("Ви вийшли з акаунта");
+    showSuccess(t("auth.messages.logoutSuccess"));
 
     return true;
   };
-
-  //   const restorePassword = async (email) => {
-  //     try {
-  //       await authApi.restorePassword({
-  //         email,
-  //       });
-
-  //       showSuccess("Лист відправлено");
-
-  //       return {
-  //         success: true,
-  //       };
-  //     } catch (error) {
-  //       const message = getApiError(error);
-
-  //       showError(message);
-
-  //       return {
-  //         success: false,
-  //         message,
-  //       };
-  //     }
-  //   };
 
   return {
     login,
     register,
     logout,
-    // restorePassword,
   };
 };

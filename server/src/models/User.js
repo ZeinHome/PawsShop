@@ -32,6 +32,14 @@ const UserSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    passwordReset: {
+      type: new mongoose.Schema({
+        passwordHash: String,
+        requestedAt: Date,
+      }, { _id: false }),
+      select: false,
+    },
+    sessionVersion: { type: Number, default: 0, select: false },
     firstName: {
       type: String,
       required: true,
